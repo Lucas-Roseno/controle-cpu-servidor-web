@@ -46,3 +46,40 @@ O contrato para integração dos controladores está em [docs/integracao.md](doc
 - `docs/integracao.md`: cenário e convenções compartilhados.
 
 O relatório final, os controladores P/PI/PD/PID, LGR, Bode e a comparação serão integrados pelo grupo em etapas posteriores.
+
+## Boas práticas de Git para o grupo
+
+Depois que o repositório estiver no GitHub, usem um fluxo simples: **uma branch por parte, arquivos separados e revisão antes de integrar à `main`**.
+
+1. Cada integrante cria sua branch a partir da `main` atualizada: `integrante-2-p`, `integrante-3-pi`, `integrante-4-pd` ou `integrante-5-pid`. Usem nomes descritivos semelhantes para tarefas extras.
+2. Cada um escreve sua implementação, texto e figuras em arquivos próprios. Por exemplo: `src/controle_cpu/controllers/pi.py`, `docs/controladores/pi.md` e `figures/pi/`. Não usem o mesmo nome de arquivo de figura para controladores diferentes.
+3. As mudanças na **base comum** passam por pull request (PR) para `main` e revisão do Integrante 1 antes do merge. Isso inclui `src/controle_cpu/model.py`, `src/controle_cpu/__init__.py`, `docs/integracao.md`, `pyproject.toml`, `README.md` e o diagrama oficial. Expliquem no PR se a mudança altera unidades, sinais, parâmetros ou a interface usada pelos colegas.
+4. Entreguem cada parte por PR, com escopo pequeno e descrição do que foi feito. Não façam commit diretamente na `main` nem usem `push --force` nela. O Integrante 1 integra um PR de cada vez e avisa o grupo quando a `main` mudar.
+5. Antes de abrir ou atualizar um PR, tragam a `main` mais recente para a própria branch, resolvam possíveis conflitos ali e executem a parte que modificaram. Se um arquivo comum precisar mudar, combinem primeiro a interface com quem depende dela.
+
+Exemplo de início, **após configurar o remoto `origin`**:
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c integrante-3-pi
+# Trabalhe nos arquivos do PI e faça commits na sua branch.
+git push -u origin integrante-3-pi
+```
+
+Ao concluir, abram um PR da branch para `main`. O arquivo [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) fornece este modelo simples de descrição:
+
+```markdown
+## O que este PR entrega?
+Descreva a parte do projeto e os itens do roteiro atendidos.
+
+## O que mudou?
+- Código, equações, texto e figuras adicionados ou alterados.
+- Arquivos da base comum modificados, se houver.
+
+## Por que integrar?
+Explique como a mudança atende ao enunciado e o que os colegas poderão usar depois do merge.
+
+## Como foi conferido?
+Informe os comandos executados e os resultados. Se não foi possível conferir algo, diga o que falta.
+```
