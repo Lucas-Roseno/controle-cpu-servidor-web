@@ -59,8 +59,8 @@ def render(out_dir: Path) -> None:
     line(11.67, 4.65, 11.67, 3.36, arrow=True)
     ax.text(11.84, 4.35, r"$d(t)=8H(t-45)$", fontsize=15, color=black)
     line(12.03, y, 15.45, y, arrow=True)
-    ax.text(13.2, y + .23, r"$z(s)=y(s)+d(s)$", ha="center", fontsize=15)
-    ax.text(14.1, y - .32, r"$\mathrm{CPU}=40+z\ (\%)$", ha="center", fontsize=14)
+    ax.text(14.45, y + .25, r"$z(s)=y(s)+d(s)$", ha="center", fontsize=15)
+    ax.text(14.45, y - .32, r"$\mathrm{CPU}=40+z\ (\%)$", ha="center", fontsize=14)
 
     # Sensor ideal H(s)=1 e retorno negativo do sinal incremental medido.
     ax.add_patch(Circle((12.7, y), .055, color=black))
