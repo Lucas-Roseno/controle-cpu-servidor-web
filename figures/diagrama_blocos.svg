@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="440" viewBox="0 0 1400 440" role="img" aria-labelledby="title desc">
+<title id="title">Diagrama de blocos do controle incremental de CPU</title>
+<desc id="desc">Referência 65 por cento, comparação negativa com CPU medida, controlador genérico, limite solicitado, admissão, resposta da CPU, perturbação aditiva na saída e sensor ideal em realimentação.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#34465a"/></marker></defs>
+<style>text{font-family:DejaVu Sans,Arial,sans-serif;fill:#1a2938;font-size:16px}.box{fill:#eef5fb;stroke:#31618c;stroke-width:2}.circle{fill:white;stroke:#31618c;stroke-width:2}.line{fill:none;stroke:#34465a;stroke-width:2;marker-end:url(#arrow)}.small{font-size:13px}.bold{font-weight:700}</style>
+<rect width="1400" height="440" fill="white"/>
+<text x="30" y="34" class="bold" font-size="22">Modelo incremental e malha de controle do servidor web</text>
+<rect class="box" x="30" y="140" width="130" height="75" rx="7"/><text x="52" y="170">Referência</text><text x="76" y="193">65%</text>
+<line class="line" x1="160" y1="177" x2="215" y2="177"/><text x="171" y="158" class="small">r = 25 pp</text>
+<circle class="circle" cx="238" cy="177" r="22"/><text x="231" y="183">Σ</text><text x="216" y="140" class="small">+</text><text x="249" y="211" class="small">−</text>
+<line class="line" x1="260" y1="177" x2="294" y2="177"/><text x="266" y="159" class="small">e</text>
+<rect class="box" x="295" y="140" width="125" height="75" rx="7"/><text x="316" y="171">Controlador</text><text x="338" y="195">C(s)</text>
+<line class="line" x1="420" y1="177" x2="463" y2="177"/><text x="432" y="158" class="small">u</text>
+<rect class="box" x="464" y="140" width="155" height="75" rx="7"/><text x="477" y="169">Limite solicitado</text><text x="490" y="193">L = 300 + u</text>
+<line class="line" x1="619" y1="177" x2="665" y2="177"/>
+<rect class="box" x="666" y="140" width="154" height="75" rx="7"/><text x="696" y="167">Admissão</text><text x="693" y="193">1/(2s + 1)</text>
+<line class="line" x1="820" y1="177" x2="868" y2="177"/><text x="837" y="158" class="small">x</text>
+<rect class="box" x="869" y="140" width="175" height="75" rx="7"/><text x="886" y="167">Resposta da CPU</text><text x="887" y="193">0,04/(3s + 1)</text>
+<line class="line" x1="1044" y1="177" x2="1100" y2="177"/><text x="1064" y="158" class="small">y</text>
+<circle class="circle" cx="1125" cy="177" r="22"/><text x="1118" y="183">Σ</text>
+<rect class="box" x="1065" y="48" width="165" height="60" rx="7"/><text x="1084" y="73">Perturbação d</text><text x="1094" y="95">+8 pp, t ≥ 45 s</text>
+<path class="line" d="M1147 78 L1147 139"/>
+<line class="line" x1="1147" y1="177" x2="1200" y2="177"/><text x="1166" y="158" class="small">z</text>
+<rect class="box" x="1201" y="140" width="169" height="75" rx="7"/><text x="1223" y="169">CPU medida</text><text x="1223" y="194">40 + z (%)</text>
+<path fill="none" stroke="#34465a" stroke-width="2" d="M1286 215 L1286 334 L806 334"/>
+<rect x="641" y="308" width="165" height="52" rx="7" fill="white" stroke="#31618c" stroke-width="2"/><text x="659" y="330" class="small">Sensor ideal: z =</text><text x="667" y="349" class="small">CPU medida − 40</text>
+<path class="line" d="M641 334 L238 334 L238 200"/>
+<text x="31" y="404" class="small">u e x: requisições incrementais · y, d, z e e: pontos percentuais · perturbação somada após a planta</text>
+</svg>

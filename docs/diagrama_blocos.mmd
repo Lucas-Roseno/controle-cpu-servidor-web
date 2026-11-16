@@ -1,0 +1,13 @@
+flowchart LR
+    R["Referência absoluta 65%"] --> RC["Converter: r = 65 - 40 = 25 pp"]
+    RC --> S1(("Σ"))
+    ZM["Sensor ideal: z = CPU - 40"] -- "−" --> S1
+    S1 -- "erro e, pp" --> C["Controlador C(s) — etapa futura"]
+    C -- "u: incremento solicitado, req" --> LIMIT["L solicitado = 300 + u; faixa 300 a 1200"]
+    LIMIT -- "u = L solicitado − 300" --> A["Admissão: 1/(2s+1)"]
+    A -- "x: incremento efetivo, req" --> CPU["Resposta CPU: 0,04/(3s+1)"]
+    CPU -- "y, pp" --> S2(("Σ"))
+    D["Perturbação d = +8 pp em t ≥ 45 s"] --> S2
+    S2 -- "z = y + d, pp" --> ABS["CPU medida = 40 + z, %"]
+    ABS --> ZM
+
