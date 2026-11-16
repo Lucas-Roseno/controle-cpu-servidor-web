@@ -18,7 +18,7 @@ python3 -m venv .venv
 
 A demonstração gera `figures/resposta_planta_aberta.png`. Ela usa um comando aberto de 625 requisições incrementais, equivalente a limite solicitado de 925, e soma a perturbação de +8 pontos percentuais na saída a partir de 45 s. Por ser malha aberta, a figura **não** demonstra rejeição da perturbação.
 
-Os cálculos e as unidades estão em [docs/modelagem.md](docs/modelagem.md). O [diagrama SVG](figures/diagrama_blocos.svg) pode ser inserido no relatório; seu [fonte Mermaid](docs/diagrama_blocos.mmd) facilita alterações.
+Os cálculos e as unidades estão em [docs/modelagem.md](docs/modelagem.md). O [diagrama SVG horizontal](figures/diagrama_blocos.svg) pode ser inserido no relatório; a [versão PNG](figures/diagrama_blocos.png) serve para prévia e compartilhamento. O desenho tradicional, com somadores circulares e realimentação, é gerado por `scripts/render_diagrama.py`. A [versão Mermaid](docs/diagrama_blocos.mmd) documenta a mesma topologia em texto.
 
 ## Interface comum para os colegas
 
@@ -39,7 +39,8 @@ O contrato para integração dos controladores está em [docs/integracao.md](doc
 ## Estrutura
 
 - `docs/modelagem.md`: texto técnico dos itens 1–5.
-- `docs/diagrama_blocos.mmd` e `figures/diagrama_blocos.svg`: diagrama da malha e da planta.
+- `docs/diagrama_blocos.mmd`, `figures/diagrama_blocos.svg` e `.png`: diagrama da malha e da planta.
+- `scripts/render_diagrama.py`: fonte reproduzível das figuras oficiais.
 - `src/controle_cpu/model.py`: parâmetros, função de transferência e simulação aberta.
 - `src/controle_cpu/demo.py`: figura de referência da planta.
 - `docs/integracao.md`: cenário e convenções compartilhados.
