@@ -30,31 +30,35 @@ def render(out_dir: Path) -> None:
         ax.add_patch(Rectangle((x, y - .43), w, .86, facecolor="white", edgecolor=black, lw=lw))
         ax.text(x + w / 2, y, label, ha="center", va="center", fontsize=fontsize, color=black)
 
-    def summing(x, yy):
-        ax.add_patch(Circle((x, yy), .29, facecolor="white", edgecolor=black, lw=lw))
+    def summing(x, yy, left_sign, other_sign, other_side):
+        """Somador clássico com X e sinais nos setores das entradas."""
+        radius = .36
+        diagonal = radius / 2**.5
+        ax.add_patch(Circle((x, yy), radius, facecolor="white", edgecolor=black, lw=lw))
+        ax.plot((x-diagonal, x+diagonal), (yy-diagonal, yy+diagonal), color=black, lw=1.25)
+        ax.plot((x-diagonal, x+diagonal), (yy+diagonal, yy-diagonal), color=black, lw=1.25)
+        ax.text(x-.205, yy, left_sign, ha="center", va="center", fontsize=15, color=black)
+        offset = -.205 if other_side == "bottom" else .205
+        ax.text(x, yy+offset, other_sign, ha="center", va="center", fontsize=15, color=black)
 
     ax.text(0.18, y + .26, r"$r(s)=25/s$", fontsize=16, color=black)
-    line(.18, y, 1.56, y, arrow=True)
-    summing(1.85, y)
-    ax.text(1.62, y + .16, "+", fontsize=17, color=black)
-    ax.text(1.93, y - .25, "−", fontsize=17, color=black)
-    line(2.14, y, 2.62, y, arrow=True)
-    ax.text(2.32, y + .18, r"$e(s)$", fontsize=15, ha="center")
-    box(2.62, 1.45, r"$C(s)$", 18)
-    line(4.07, y, 5.15, y, arrow=True)
-    ax.text(4.6, y + .20, r"$u(s)$", ha="center", fontsize=16)
+    line(.18, y, 1.49, y, arrow=True)
+    summing(1.85, y, "+", "−", "bottom")
+    line(2.21, y, 2.9, y, arrow=True)
+    ax.text(2.53, y + .28, r"$e(s)$", fontsize=15, ha="center")
+    box(2.9, 1.45, r"$C(s)$", 18)
+    line(4.35, y, 5.15, y, arrow=True)
+    ax.text(4.75, y + .20, r"$u(s)$", ha="center", fontsize=16)
     box(5.15, 2.0, r"$\frac{1}{2s+1}$", 20)
     line(7.15, y, 8.15, y, arrow=True)
     ax.text(7.65, y + .20, r"$x(s)$", ha="center", fontsize=16)
     box(8.15, 2.25, r"$\frac{0{,}04}{3s+1}$", 20)
-    line(10.4, y, 11.38, y, arrow=True)
+    line(10.4, y, 11.31, y, arrow=True)
     ax.text(10.9, y + .20, r"$y(s)$", ha="center", fontsize=16)
-    summing(11.67, y)
-    ax.text(11.41, y + .16, "+", fontsize=17, color=black)
-    ax.text(11.77, y + .18, "+", fontsize=17, color=black)
-    line(11.67, 4.65, 11.67, 3.29, arrow=True)
+    summing(11.67, y, "+", "+", "top")
+    line(11.67, 4.65, 11.67, 3.36, arrow=True)
     ax.text(11.84, 4.35, r"$d(t)=8H(t-45)$", fontsize=15, color=black)
-    line(11.96, y, 15.45, y, arrow=True)
+    line(12.03, y, 15.45, y, arrow=True)
     ax.text(13.2, y + .23, r"$z(s)=y(s)+d(s)$", ha="center", fontsize=15)
     ax.text(14.1, y - .32, r"$\mathrm{CPU}=40+z\ (\%)$", ha="center", fontsize=14)
 
@@ -65,7 +69,7 @@ def render(out_dir: Path) -> None:
     ax.add_patch(Rectangle((5.7, .65), 1.4, .8, facecolor="white", edgecolor=black, lw=lw))
     ax.text(6.4, 1.05, r"$H(s)=1$", ha="center", va="center", fontsize=16)
     line(5.7, 1.05, 1.85, 1.05)
-    line(1.85, 1.05, 1.85, 2.71, arrow=True)
+    line(1.85, 1.05, 1.85, 2.64, arrow=True)
 
     ax.text(4.55, 4.15, r"$L_{sol}=300+u,\quad 300\leq L_{sol}\leq1200$",
             ha="center", fontsize=14, color=black)
