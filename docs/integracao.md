@@ -21,6 +21,8 @@ Usar `ModelParameters` como fonte única: `τ₁=2 s`, `τ₂=3 s`, `k=0,04 pp/r
 
 Cada controlador deve fornecer: ganhos e unidades, equação característica, polos, LGR, Bode da malha aberta compensada, margens de ganho e fase (ou motivo de não definição), séries temporais de `CPU`, `u`, `L_s` e perturbação, tempos de subida e acomodação, sobressinal, erro estacionário, concorrência máxima solicitada e análise de saturação/arredondamento. Avaliar o seguimento da referência antes da perturbação e a rejeição após `45 s` separadamente. Distinguir claramente os resultados lineares dos restritos.
 
+Para que a tabela do item 25 use os mesmos critérios, há ferramentas comuns. `controle_cpu.malha_fechada` simula a malha linear a partir de `C(s)` e a malha discreta com saturação e limite inteiro. `controle_cpu.metricas` calcula métricas e margens. `controle_cpu.comparacao.salvar_resultado` grava `resultados/<controlador>.json`. Depois de gravar o JSON, rodem `python -m controle_cpu.comparacao` para regenerar [tabela_comparativa.md](tabela_comparativa.md). O formato de referência é `resultados/pi.json`.
+
 ## Responsabilidades de revisão
 
 O Integrante 2 revisa esta modelagem antes da integração. O Integrante 1 reúne as seções do relatório e revisa a entrega do Integrante 3, conforme a divisão do grupo.
