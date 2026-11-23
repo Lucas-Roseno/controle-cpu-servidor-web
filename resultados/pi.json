@@ -1,0 +1,99 @@
+{
+  "controlador": "PI",
+  "responsavel": "Integrante 3",
+  "ganhos_texto": "Kp = 22 req/pp; Ki = 6,6 req/(pp·s) (Ti = 3,33 s)",
+  "estavel": true,
+  "polos_malha_fechada": [
+    [
+      -0.2788167710643996,
+      -0.28610328619748643
+    ],
+    [
+      -0.2788167710643996,
+      0.28610328619748643
+    ],
+    [
+      -0.27569979120453453,
+      0.0
+    ]
+  ],
+  "margens": {
+    "ganho_db": "inf",
+    "fase_graus": 66.68955220979063,
+    "w_cruzamento_ganho_rad_s": 0.24642195000851894,
+    "w_cruzamento_fase_rad_s": null
+  },
+  "linear": {
+    "tempo_subida_s": 5.660487589438581,
+    "tempo_acomodacao_s": 14.410338845820093,
+    "sobressinal_pct": 3.295528673872681,
+    "valor_final_pp": 25.0,
+    "erro_regime_pp": 0.0,
+    "erro_antes_perturbacao_pp": 0.00011515226459835048,
+    "pico_perturbacao_pp": 7.999886261291508,
+    "recuperacao_perturbacao_s": 7.529137486165929,
+    "erro_final_pp": -3.639592543436265e-05,
+    "cpu_max_pct": 72.99988626129151,
+    "u_solicitado_max_req": 768.7610149733918,
+    "u_solicitado_min_req": 378.99711068735127,
+    "limite_solicitado_max_req": 1068.7610149733919,
+    "limite_solicitado_min_req": 678.9971106873513,
+    "limite_aplicado_max_req": 1068.7610149733919,
+    "limite_aplicado_min_req": 678.9971106873513,
+    "saturou": false,
+    "fracao_tempo_saturado": 0.0
+  },
+  "restrito": {
+    "tempo_subida_s": 5.597424221906874,
+    "tempo_acomodacao_s": 14.90322865470096,
+    "sobressinal_pct": 3.9211944354572053,
+    "valor_final_pp": 24.999951744144116,
+    "erro_regime_pp": 4.825585588363879e-05,
+    "erro_antes_perturbacao_pp": 4.825585588363879e-05,
+    "pico_perturbacao_pp": 7.999953345229329,
+    "recuperacao_perturbacao_s": 7.462573898353412,
+    "erro_final_pp": -2.9058498327572124e-05,
+    "cpu_max_pct": 72.99995334522933,
+    "u_solicitado_max_req": 773.6665874686834,
+    "u_solicitado_min_req": 377.72715064502745,
+    "limite_solicitado_max_req": 1073.6665874686832,
+    "limite_solicitado_min_req": 677.7271506450275,
+    "limite_aplicado_max_req": 1074.0,
+    "limite_aplicado_min_req": 678.0,
+    "saturou": false,
+    "fracao_tempo_saturado": 0.0
+  },
+  "restrito_descricao": "PI discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para inteiro; integração condicional (anti-windup)",
+  "ganhos": {
+    "Kp": {
+      "valor": 22.0,
+      "unidade": "req/pp"
+    },
+    "Ki": {
+      "valor": 6.6,
+      "unidade": "req/(pp·s)"
+    },
+    "Ti": {
+      "valor": 3.3333333333333335,
+      "unidade": "s"
+    }
+  },
+  "funcao_transferencia": "C(s) = 22 + 6,6/s = (22s + 6,6)/s",
+  "equacao_caracteristica": "6s³ + 5s² + 1,88s + 0,264 = 0",
+  "atende_linear": {
+    "a_subida": true,
+    "b_acomodacao": true,
+    "c_sobressinal": true,
+    "d_erro": true,
+    "e_margem_fase": true,
+    "f_limite": true
+  },
+  "atende_restrito": {
+    "a_subida": true,
+    "b_acomodacao": true,
+    "c_sobressinal": true,
+    "d_erro": true,
+    "e_margem_fase": true,
+    "f_limite": true
+  }
+}
