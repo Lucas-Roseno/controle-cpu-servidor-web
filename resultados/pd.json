@@ -1,0 +1,111 @@
+{
+  "controlador": "PD",
+  "responsavel": "Integrante 4",
+  "ganhos_texto": "Kp = 12 req/pp; Td = 1,5 s; N = 1 (Tf = 1,5 s)",
+  "estavel": true,
+  "polos_malha_fechada": [
+    [
+      -0.5833333333333337,
+      -0.39122315314351674
+    ],
+    [
+      -0.5833333333333337,
+      0.39122315314351674
+    ],
+    [
+      -0.33333333333333354,
+      0.0
+    ]
+  ],
+  "margens": {
+    "ganho_db": "inf",
+    "fase_graus": "inf",
+    "w_cruzamento_ganho_rad_s": null,
+    "w_cruzamento_fase_rad_s": null
+  },
+  "linear": {
+    "tempo_subida_s": 3.6839675490203954,
+    "tempo_acomodacao_s": 5.71072422396151,
+    "sobressinal_pct": 0.9237356788441247,
+    "valor_final_pp": 8.108108108108109,
+    "erro_regime_pp": 16.89189189189189,
+    "erro_antes_perturbacao_pp": 16.89189189185265,
+    "pico_perturbacao_pp": -11.510453682478436,
+    "recuperacao_perturbacao_s": null,
+    "erro_final_pp": 11.486486486497741,
+    "cpu_max_pct": 56.108108108143355,
+    "u_solicitado_max_req": 600.0,
+    "u_solicitado_min_req": 10.702702702902855,
+    "limite_solicitado_max_req": 900.0,
+    "limite_solicitado_min_req": 310.70270270290285,
+    "limite_aplicado_max_req": 900.0,
+    "limite_aplicado_min_req": 310.70270270290285,
+    "saturou": false,
+    "fracao_tempo_saturado": 0.0
+  },
+  "restrito": {
+    "tempo_subida_s": 3.6617987111949195,
+    "tempo_acomodacao_s": 5.648579384814982,
+    "sobressinal_pct": 1.031034932094104,
+    "valor_final_pp": 8.119998967572888,
+    "erro_regime_pp": 16.88000103242711,
+    "erro_antes_perturbacao_pp": 16.88000103242711,
+    "pico_perturbacao_pp": -11.515903444338258,
+    "recuperacao_perturbacao_s": null,
+    "erro_final_pp": 11.4800001839162,
+    "cpu_max_pct": 56.11999900134948,
+    "u_solicitado_max_req": 581.25,
+    "u_solicitado_min_req": 16.55999970363561,
+    "limite_solicitado_max_req": 881.25,
+    "limite_solicitado_min_req": 316.55999970363564,
+    "limite_aplicado_max_req": 881.0,
+    "limite_aplicado_min_req": 317.0,
+    "saturou": false,
+    "fracao_tempo_saturado": 0.0
+  },
+  "restrito_descricao": "PD discreto com Ts = 0,1 s e derivada filtrada (Euler regressivo); L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MF = ∞: |L(jω)| < 1 em toda frequência (sem cruzamento de 0 dB)",
+  "ganhos": {
+    "Kp": {
+      "valor": 12.0,
+      "unidade": "req/pp"
+    },
+    "Td": {
+      "valor": 1.5,
+      "unidade": "s"
+    },
+    "N": {
+      "valor": 1.0,
+      "unidade": "adimensional"
+    },
+    "Tf": {
+      "valor": 1.5,
+      "unidade": "s"
+    }
+  },
+  "funcao_transferencia": "C(s) = 12(3s + 1)/(1,5s + 1)",
+  "equacao_caracteristica": "9,0s³ + 13,5s² + 7,94s + 1,48 = 0",
+  "limites_teoricos": {
+    "kp_necessario_para_erro_1pp": 600.0,
+    "ganho_hf_maximo_req_por_pp": 36.0,
+    "kp_maximo_sem_saturar_N1": 14.0625
+  },
+  "cpu_regime_antes_pct": 48.10810810814735,
+  "cpu_regime_depois_pct": 53.51351351350226,
+  "aumento_cpu_por_perturbacao_pp": 5.4054054053549105,
+  "atende_linear": {
+    "a_subida": true,
+    "b_acomodacao": true,
+    "c_sobressinal": true,
+    "d_erro": false,
+    "e_margem_fase": true,
+    "f_limite": true
+  },
+  "atende_restrito": {
+    "a_subida": true,
+    "b_acomodacao": true,
+    "c_sobressinal": true,
+    "d_erro": false,
+    "e_margem_fase": true,
+    "f_limite": true
+  }
+}
