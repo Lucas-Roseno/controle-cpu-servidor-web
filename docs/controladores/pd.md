@@ -6,9 +6,9 @@ Responsável: Integrante 4. Usa a planta de [modelagem.md](../modelagem.md):
 G(s) = Y(s)/U(s) = 0,04/[(2s+1)(3s+1)] = 0,04/(6s² + 5s + 1)   [pp/requisição]
 ```
 
-A saída medida é `z = y + d`, com `d = 8·H(t−45)` pp aditiva na saída. O comando `u` é o incremento do limite de concorrência, com `L_s = 300 + u` e `0 ≤ u ≤ 900`. Todos os números desta seção vêm de `python -m controle_cpu.controllers.pd_analise`. As tabelas completas estão em [pd_resultados.md](pd_resultados.md) e as figuras, em [`figures/pd/`](../../figures/pd/).
+A saída medida é `z = y + d`, com `d = 8·H(t−45)` pp aditiva na saída. O comando `u` é o incremento do limite de concorrência, com `L_s = 300 + u` e `0 ≤ u ≤ 900`. Os resultados da sintonia adotada e das tabelas desta seção vêm de `python -m controle_cpu.controllers.pd_analise`. As tabelas completas estão em [pd_resultados.md](pd_resultados.md) e as figuras, em [`figures/pd/`](../../figures/pd/).
 
-**Resultado central:** o PD adotado atende a, b, c, e e f, mas **não atende o requisito d** (erro ≤ 1 pp). Isso não é questão de sintonia: é uma limitação estrutural, demonstrada nos itens 16 e 24. A CPU estabiliza em 48,1% (antes da perturbação), e não em 65%.
+**Resultado central:** o PD adotado atende a, b, c, e e f, mas **não atende o requisito d** (erro ≤ 1 pp). Os itens 16 e 24 demonstram a incompatibilidade entre esse erro e a exigência de manter o comando linear dentro dos limites, sem saturação. Essa conclusão não se estende automaticamente ao sistema com saturador. A CPU estabiliza em 48,1% (antes da perturbação), e não em 65%.
 
 ## 16. Requisitos e sua tradução para o plano s
 
@@ -26,9 +26,11 @@ C(s) = Kp [1 + Td·s/(Tf·s + 1)] = Kp [(Td + Tf)s + 1]/(Tf·s + 1),   C(∞) = 
 | c. `Mp` ≤ 10% | `ζ ≥ 0,591` |
 | d. Erro ≤ 1 pp | Malha tipo 0: `e∞ = 25/(1 + 0,04Kp) ≤ 1` ⇒ **`Kp ≥ 600 req/pp`** |
 | e. MF ≥ 45° | Conferida no Bode (item 21) |
-| f. 300 ≤ `L_s` ≤ 1.200 | `u(0⁺) = 25·Kp(1 + N) ≤ 900` ⇒ `Kp(1 + N) ≤ 36`; e o salto da perturbação (item 22) |
+| f. 300 ≤ `L_s` ≤ 1.200 (comando linear sem saturação) | `u(0⁺) = 25·Kp(1 + N) ≤ 900` ⇒ `Kp(1 + N) ≤ 36`; e o salto da perturbação (item 22) |
 
-**Por que d é inalcançável.** Sem integrador, `T(0) = 0,04Kp/(1 + 0,04Kp) < 1`. Para `e∞ ≤ 1 pp` seria preciso `Kp ≥ 600`, mas o requisito f já limita `Kp(1 + N) ≤ 36`, ou seja, `Kp ≤ 36`. Mesmo com o maior `Kp` permitido (36, sem derivada), o erro seria `25/2,44 = 10,2 pp`. Logo **nenhum PD com `L_s ≤ 1.200` atende d**. O projeto passa a ser: atender a, b, c, e, f e reduzir o erro tanto quanto f permitir.
+**Incompatibilidade entre d e f no modelo linear sem saturação.** Sem integrador, `T(0) = 0,04Kp/(1 + 0,04Kp) < 1`. Para `e∞ ≤ 1 pp` seria preciso `Kp ≥ 600`, mas manter o comando linear inicial dentro da faixa exige `Kp(1 + N) ≤ 36`. Mesmo no caso limite de P puro (`Kp = 36`), o erro seria `25/2,44 = 10,2 pp`. Logo nenhum PD satisfaz simultaneamente d e essa condição de comando linear sem saturação. A sintonia adotada prioriza manter o comando nessa faixa.
+
+**Cenário com saturador.** Limitar o comando aplicado a 900 requisições incrementais não limita Kp a 36: o comando desejado pode ultrapassar a faixa e ser recortado. Um contraexemplo reproduzível em `tests/test_pd.py` usa `Kp = 650`, `Td = 1,5 s`, `N = 1`, grade e atualização de `0,01 s`, saturação e arredondamento. O erro antes de 45 s é aproximadamente `0,92546 pp`, o erro em 90 s é `0,62998 pp`, e o limite aplicado fica entre 300 e 1.200. Esse caso refuta a impossibilidade geral de erro ≤ 1 pp com atuação saturada; não demonstra atendimento de todos os requisitos a–f e não substitui a sintonia adotada.
 
 ## 17. Funções de transferência
 
@@ -42,7 +44,7 @@ S(s) = Z(s)/D(s) = (1,5s + 1)(6s² + 5s + 1)/(9s³ + 13,5s² + 7,94s + 1,48)
 U(s) = C(s)S(s)[R(s) − D(s)]
 ```
 
-Equação característica: **`9s³ + 13,5s² + 7,94s + 1,48 = 0`**. Em `T(s)`, o fator `(3s + 1)` cancela o polo `−1/3` e resta uma malha de 2ª ordem. Em `S(s)`, esse polo permanece e é excitado pela perturbação. `T(0) = 0,324` e `S(0) = 0,676`.
+Equação característica: **`9s³ + 13,5s² + 7,94s + 1,48 = 0`**. Em `T(s)`, o fator `(3s + 1)` cancela o polo `−1/3` e resta uma malha de 2ª ordem. O mesmo fator se cancela em `S(s)`, pois aparece também no numerador: `S(s) = (3s² + 3,5s + 1)/(3s² + 3,5s + 1,48)`. Portanto, com condições iniciais nulas, o polo −1/3 não aparece nas transferências da referência nem da perturbação para a saída medida. Ele continua na equação característica da realização completa. `T(0) = 0,324` e `S(0) = 0,676`.
 
 ## 18. Ganhos e justificativa matemática
 
@@ -67,7 +69,7 @@ O comando tem dois saltos instantâneos, ambos de tamanho `C(∞)` vezes o salto
 - **t = 0** (referência, erro de 25 pp): `u(0⁺) = 25·Kp(1 + N) ≤ 900`.
 - **t = 45 s** (perturbação, erro cai 8 pp): `u(45⁺) = 25Kp/(1 + 0,04Kp) − 8Kp(1 + N) ≥ 0`, que dá `Kp ≤ [25/(8(1 + N)) − 1]/0,04`.
 
-A segunda condição domina. Para `N = 1`, `Kp ≤ 14,06`; para `N = 1,5`, `Kp ≤ 6,25`; para `N = 2`, `Kp ≤ 1,04`; e **para `N > 2,1` nenhum `Kp` serve**. O erro `25/(1 + 0,04Kp)` diminui com `Kp`, então se escolhe `N = 1` e `Kp = 12`, com folga de 14,7% sobre o máximo. Resultado: `L_s ∈ [311; 900]`.
+A segunda condição domina. Para `N = 1`, `Kp ≤ 14,06`; para `N = 1,5`, `Kp ≤ 6,25`; para `N = 2`, `Kp ≤ 1,04`; e **para `N ≥ 2,125` nenhum `Kp > 0` mantém o comando linear na faixa sem saturação**. O erro `25/(1 + 0,04Kp)` diminui com `Kp`, então se escolhe `N = 1` e `Kp = 12`, com folga de 14,7% sobre o máximo. Resultado: `L_s ∈ [311; 900]`.
 
 | Projeto | Kp | Td (s) | N | Erro (pp) | tr (s) | ts (s) | Mp (%) | L_s máx / mín | Atende? |
 |---|---|---|---|---|---|---|---|---|---|
@@ -165,14 +167,14 @@ Z(s)/D(s) = S(s) = (1,5s + 1)(6s² + 5s + 1)/(9s³ + 13,5s² + 7,94s + 1,48)
 
 ## 24. Limitações do PD
 
-1. **Erro de regime inevitável (tipo 0).** `e∞ = 25/(1 + 0,04Kp)`. Para 1 pp, `Kp ≥ 600`, mas f exige `Kp(1 + N) ≤ 36`. O melhor caso (P puro, `Kp = 36`) deixaria 10,2 pp. A derivada não ajuda nesse ponto. **O requisito d só é atendido com ação integral (PI ou PID).**
+1. **Erro de regime no modelo linear (tipo 0).** `e∞ = 25/(1 + 0,04Kp)` é não nulo para ganho finito. Atingir erro ≤ 1 pp exige `Kp ≥ 600`, incompatível com `Kp(1 + N) ≤ 36` para manter o comando linear inicial na faixa. Isso não prova impossibilidade no cenário saturado, como mostra o contraexemplo do item 16. A ação integral permite eliminar o erro constante em malha estável quando o equilíbrio é viável; o PD adotado mantém erro de 16,9 pp.
 2. **A perturbação só é atenuada** por `1/(1 + 0,04Kp)` (32% a menos). Nunca é rejeitada.
-3. **A derivada compete com a faixa de atuação.** O salto `8·Kp(1 + N)` gerado pela perturbação limita `N ≤ 2,1`. Isso dá ao PD adotado apenas um avanço de fase leve (`N = 1`). Com `N` maior, o comando sai da faixa e satura em 300.
+3. **A derivada compete com a faixa de atuação.** O salto `8·Kp(1 + N)` gerado pela perturbação exige `N < 2,125` para algum `Kp > 0` manter o comando linear não negativo após a perturbação em regime. Isso dá ao PD adotado apenas um avanço de fase leve (`N = 1`). Com `N` maior, o comando sai da faixa e satura em 300.
 4. **Sem cruzamento de 0 dB.** A MF não se define; o resultado é favorável a estabilidade (MG = ∞), mas reflete ganho de malha baixo (`0,48`), não uma folga projetada.
 5. **Dependência do modelo.** Com ±20% em `k`, `τ₁` e `τ₂`, os requisitos a, b, c continuam atendidos (pior `ts = 7,7 s` com τ₂ −20%, `Mp ≤ 2,6%`), porque a malha é bem amortecida e o cancelamento não é crítico. Com `k +20%`, porém, `L_s` mínimo cai a 298 req., abaixo de 300 (a saturação absorve isso). O erro de regime varia de 15,9 a 18,1 pp.
 6. **Implementação discreta.** Exige `Ts ≤ 1 s`.
 
-**Conclusão.** O PD melhora a rapidez e o amortecimento em relação a um P simples, mas sem integrador não cumpre o requisito d (erro de 16,9 pp). Dos controladores da comparação, o PI e o PID são os candidatos que podem atender a–f.
+**Conclusão.** O PD adotado apresenta erro de regime de 16,9 pp e não cumpre o requisito d. O PI já implementado atende aos requisitos avaliados; o PID ainda precisa ser entregue e avaliado. Outras sintonias de PD com saturação exigem análise própria de estabilidade, desempenho e esforço, sem aplicar a elas a restrição deduzida para o comando linear sem saturação.
 
 ## Como reproduzir
 

@@ -2,6 +2,7 @@ import math
 
 import numpy as np
 import pytest
+from scipy import signal
 
 from controle_cpu import ModelParameters, make_time_grid
 from controle_cpu.controllers.pd import (
@@ -181,3 +182,29 @@ def test_invalid_design_inputs_are_rejected():
         PDGains(kp=12.0, td=1.5, n=math.inf)   # N → ∞ é o PD ideal, impróprio
     with pytest.raises(ValueError):
         cancellation_td(0.0, 3.0)
+
+
+def test_output_disturbance_matches_reduced_second_order_transfer():
+    """The cancelled plant pole is absent from S as well as T (zero state)."""
+    g = ADOPTED_GAINS
+    disturbance = np.where(T >= P.disturbance_start_s, P.disturbance_pp, 0.0)
+    full = simulate_linear(T, g.numerator, g.denominator, P,
+                           reference_pp=np.zeros_like(T), disturbance_pp=disturbance)
+    _, reduced, _ = signal.lsim(([3.0, 3.5, 1.0], [3.0, 3.5, 1.48]),
+                                disturbance, T, interp=False)
+    np.testing.assert_allclose(full.measured_cpu_increment_pp, reduced, atol=1e-10)
+
+
+def test_saturated_pd_can_have_sub_one_pp_error_with_large_gain():
+    """No-saturation gain bounds do not prove impossibility with a limiter."""
+    t = make_time_grid(P, sample_s=0.01)
+    g = PDGains(kp=650.0, td=1.5, n=1.0)
+    res = simulate_constrained(t, DiscretePD(g), P)
+    before = (t >= 40.0) & (t < P.disturbance_start_s)
+    after = t >= 85.0
+    error = P.reference_increment_pp - res.measured_cpu_increment_pp
+    assert np.max(np.abs(error[before])) < 1.0
+    assert np.max(np.abs(error[after])) < 1.0
+    assert res.desired_increment_requests.max() > 900.0
+    assert res.requested_limit_requests.min() >= P.min_limit_requests
+    assert res.requested_limit_requests.max() <= P.max_limit_requests
