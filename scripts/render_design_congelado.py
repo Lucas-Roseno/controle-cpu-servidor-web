@@ -113,27 +113,25 @@ def render(out: Path) -> None:
 
     # 3. Perturbação: faixa de alerta no topo do painel.
     box(ax, 38, 76.3, 108.5, 83, fc="#fdecec", ec=RED, lw=1.2, z=4)
-    ax.text(39.5, 81.0, "⚠ PERTURBAÇÃO ATIVA desde t = 45 s: a carga por requisição aumenta (+8 pp de CPU)",
-            fontsize=9.3, color=RED, weight="bold", va="center", zorder=5)
-    ax.text(39.5, 78.2, "Representada por requisições pesadas (círculos vermelhos maiores) e pela parte vermelha "
-            "nas barras da CPU.", fontsize=8, color=INK, va="center", zorder=5)
+    ax.text(73.25, 79.65, "⚠ PERTURBAÇÃO ATIVA desde t = 45 s: carga por requisição +8 pp de CPU",
+            fontsize=9.5, color=RED, weight="bold", ha="center", va="center", zorder=5)
 
-    # 2. Sistema: usuários → admissão → servidor → medição da CPU.
+    # 2. Sistema: usuários → admissão → uso da CPU.
     for j, yy in enumerate((64.5, 59.5)):
         cx = 40.3 + 2.6 * j
         ax.add_patch(Circle((cx, yy + 1.6), 0.85, fc=INK_2, ec="none", zorder=4))
         ax.add_patch(FancyBboxPatch((cx - 1.15, yy - 1.3), 2.3, 2.0, boxstyle="round,pad=0,rounding_size=0.8",
                                     fc=INK_2, ec="none", zorder=4))
     ax.text(41.5, 68.6, "Usuários", fontsize=8.3, color=INK_2, ha="center")
-    arrow(ax, 44.5, 61, 55, 61)
-    ax.text(49.5, 56.6, "requisições\nHTTP", fontsize=7.8, color=INK_2, ha="center", va="center")
-    for x, heavy in zip(np.linspace(45.6, 53.0, 5), (False, True, False, True, False)):
+    arrow(ax, 44.5, 61, 58, 61)
+    ax.text(51.25, 56.6, "requisições\nHTTP", fontsize=7.8, color=INK_2, ha="center", va="center")
+    for x, heavy in zip(np.linspace(46, 56, 5), (False, True, False, True, False)):
         ax.add_patch(Circle((x, 61), 0.95 if heavy else 0.62, fc=RED if heavy else BLUE, ec="white", lw=0.8, zorder=5))
 
-    box(ax, 55, 49, 68.5, 73.5, fc="white", ec=INK_2, z=4)
-    ax.text(61.75, 71.4, "Admissão", fontsize=9.5, color=INK, ha="center", weight="bold", zorder=5)
-    ax.text(61.75, 69.0, "limite de concorrência", fontsize=7.6, color=INK_2, ha="center", zorder=5)
-    gx0, gx1, gy = 56.3, 67.2, 60.5
+    box(ax, 58, 49, 73.5, 73.5, fc="white", ec=INK_2, z=4)
+    ax.text(65.75, 71.4, "Admissão", fontsize=9.5, color=INK, ha="center", weight="bold", zorder=5)
+    ax.text(65.75, 69.0, "limite de concorrência", fontsize=7.6, color=INK_2, ha="center", zorder=5)
+    gx0, gx1, gy = 59.5, 72.0, 60.5
     ax.add_patch(Rectangle((gx0, gy), gx1 - gx0, 2.4, fc="#eeeeec", ec=MUTED, lw=0.8, zorder=5))
     ax.add_patch(Rectangle((gx0, gy), (gx1 - gx0) * l_ef / 1200, 2.4, fc=AQUA, ec="none", zorder=6))
     for lim in (300, 1200):
@@ -143,32 +141,16 @@ def render(out: Path) -> None:
     ax.plot([xs], [gy + 3.5], marker="v", color=ORANGE, ms=7, zorder=7)
     for lim, label in ((0, "0"), (300, "300"), (1200, "1200")):
         ax.text(gx0 + (gx1 - gx0) * lim / 1200, gy - 1.9, label, fontsize=6.8, color=INK_2, ha="center", zorder=5)
-    ax.text(61.75, 54.4, f"▼ L_s = {ls_req:.0f}", fontsize=8, color=ORANGE, ha="center", zorder=5, weight="bold")
-    ax.text(61.75, 51.6, f"barra: L_ef = {l_ef:.0f}", fontsize=8, color=AQUA, ha="center", zorder=5, weight="bold")
+    ax.text(65.75, 54.4, f"▼ L_s = {ls_req:.0f}", fontsize=8, color=ORANGE, ha="center", zorder=5, weight="bold")
+    ax.text(65.75, 51.6, f"L_ef = {l_ef:.0f}", fontsize=8, color=AQUA, ha="center", zorder=5, weight="bold")
 
-    arrow(ax, 68.5, 61, 71.5, 61)
-    box(ax, 71.5, 49, 84, 73.5, fc="#2b2f36", ec="#2b2f36", r=0.8, z=4)
-    ax.text(77.75, 71.3, "Servidor web", fontsize=8.8, color="white", ha="center", weight="bold", zorder=5)
-    for i in range(3):
-        y0 = 65.2 - i * 3.6
-        ax.add_patch(Rectangle((72.8, y0), 9.9, 2.6, fc="#454b55", ec="#5a616c", lw=0.8, zorder=5))
-        for j in range(3):
-            ax.add_patch(Circle((73.9 + j * 1.1, y0 + 1.3), 0.33, fc=AQUA if j < 2 else ORANGE, zorder=6))
-        ax.plot([77.6, 81.8], [y0 + 1.3, y0 + 1.3], color="#7a828e", lw=1.2, zorder=6)
-    chip_heat = (cpu - 40) / 60
-    ax.add_patch(Rectangle((75.3, 51.0), 4.9, 3.6, fc=plt.cm.Oranges(0.35 + 0.6 * chip_heat), ec="white", lw=1, zorder=6))
-    for j in range(4):
-        for yy in (50.5, 55.1):
-            ax.plot([75.9 + j * 1.25, 75.9 + j * 1.25], [yy, yy + 0.45], color="white", lw=1, zorder=6)
-    ax.text(77.75, 52.8, "CPU", fontsize=7.5, color=INK, ha="center", va="center", weight="bold", zorder=7)
+    arrow(ax, 73.5, 61, 78, 61)
 
-    arrow(ax, 84, 61, 86.5, 61)
-
-    # Gerenciador de tarefas: histórico da CPU com a carga extra em vermelho.
-    box(ax, 86.5, 48, 108.5, 74.5, fc="white", ec=MUTED, z=4)
-    ax.text(87.6, 72.6, "Uso da CPU", fontsize=9, color=INK, weight="bold", va="center", zorder=5)
+    # Uso da CPU do servidor, com a carga extra em vermelho.
+    box(ax, 78, 48, 108.5, 74.5, fc="white", ec=MUTED, z=4)
+    ax.text(79.3, 72.6, "Uso da CPU do servidor", fontsize=9, color=INK, weight="bold", va="center", zorder=5)
     ax.text(107.6, 72.6, f"{br(cpu)}%", fontsize=13, color=BLUE, weight="bold", ha="right", va="center", zorder=5)
-    bx0, bx1, by0, by1 = 89.5, 107.6, 52, 70
+    bx0, bx1, by0, by1 = 81.2, 107.6, 52, 70
     ax.add_patch(Rectangle((bx0, by0), bx1 - bx0, by1 - by0, fc="#f6f6f4", ec=GRID, lw=0.8, zorder=5))
     for pct in (25, 50, 75, 100):
         yy = by0 + (by1 - by0) * pct / 100
@@ -188,38 +170,18 @@ def render(out: Path) -> None:
     yref = by0 + (by1 - by0) * 0.65
     ax.plot([bx0, bx1], [yref, yref], color=INK, lw=1.1, ls=(0, (3, 2)), zorder=7)
     ax.text(bx0 + 0.4, yref + 0.8, "ref 65%", fontsize=6.8, color=INK, zorder=7)
-    ax.add_patch(Rectangle((87.6, 49.1), 1.2, 1.2, fc=BLUE, zorder=6))
-    ax.text(89.2, 49.7, "carga", fontsize=7, color=INK_2, va="center", zorder=6)
-    ax.add_patch(Rectangle((94.5, 49.1), 1.2, 1.2, fc=RED, zorder=6))
-    ax.text(96.1, 49.7, "carga extra (+8 pp)", fontsize=7, color=INK_2, va="center", zorder=6)
+    ax.add_patch(Rectangle((79.3, 49.1), 1.2, 1.2, fc=BLUE, zorder=6))
+    ax.text(80.9, 49.7, "carga", fontsize=7, color=INK_2, va="center", zorder=6)
+    ax.add_patch(Rectangle((86.2, 49.1), 1.2, 1.2, fc=RED, zorder=6))
+    ax.text(87.8, 49.7, "carga extra (+8 pp)", fontsize=7, color=INK_2, va="center", zorder=6)
 
     # ---------------------------------------------------------------- equação
-    box(ax, 112, 66.5, 159, 84.5, fc="white", ec=INK_2, lw=1.2)
+    box(ax, 112, 46, 159, 84.5, fc="white", ec=INK_2, lw=1.2)
     ax.text(113.5, 82.3, "Controlador PI (ganhos fixos do projeto)", fontsize=9.5, color=INK, weight="bold", va="center")
-    ax.text(135.5, 77.4, r"$C(s) = K_P + \frac{K_I}{s} + K_D\,s$", fontsize=17, color=INK, ha="center", va="center")
-    ax.text(135.5, 72.2, r"$C(s) = 22 + \frac{6{,}6}{s} + 0\,s$", fontsize=17, color=BLUE, ha="center", va="center")
-    ax.text(135.5, 68.2, "K_P = 22 req/pp   ·   K_I = 6,6 req/(pp·s)   ·   K_D = 0",
-            fontsize=8.3, color=INK_2, ha="center", va="center")
-
-    # ---------------------------------------------------------------- legenda do design
-    box(ax, 112, 45.5, 159, 64.5, fc="#f3f1fd", ec=NOTE, lw=1.0)
-    ax.text(113.5, 62.4, "Legenda do design (não aparece na interface)", fontsize=9, color=NOTE, weight="bold", va="center")
-    legend = [
-        "1  Variáveis de interesse e cronômetro (a cada passo)",
-        "2  Sistema animado: usuários → admissão → servidor → CPU",
-        "3  Perturbação: alerta, requisições pesadas, barra vermelha",
-        "4  Equação do controlador (imagem estática)",
-        "5  Variável controlada: CPU (%) com referência e faixa",
-        "6  Variável manipulada: limite, com zonas de saturação",
-        "7  Requisitos: atendido / não atendido em tempo real",
-    ]
-    for i, item in enumerate(legend):
-        y = 59.8 - i * 1.95
-        ax.add_patch(Circle((114.6, y), 0.8, color=NOTE))
-        ax.text(114.6, y, item[0], color="white", fontsize=7.5, ha="center", va="center", weight="bold")
-        ax.text(116.2, y, item[3:], fontsize=8, color=INK, va="center")
-    ax.text(113.5, 46.6, "Gráficos e barras crescem com o tempo; o cursor marca t atual.",
-            fontsize=7.6, color=NOTE, va="center", style="italic")
+    ax.text(135.5, 71.5, r"$C(s) = K_P + \frac{K_I}{s} + K_D\,s$", fontsize=19, color=INK, ha="center", va="center")
+    ax.text(135.5, 62.0, r"$C(s) = 22 + \frac{6{,}6}{s} + 0\,s$", fontsize=19, color=BLUE, ha="center", va="center")
+    ax.text(135.5, 54.0, "K_P = 22 req/pp   ·   K_I = 6,6 req/(pp·s)   ·   K_D = 0",
+            fontsize=8.5, color=INK_2, ha="center", va="center")
 
     # ---------------------------------------------------------------- gráficos
     a1 = fig.add_axes([6 / 160, 6.5 / 90, 47 / 160, 33 / 90])
@@ -266,25 +228,21 @@ def render(out: Path) -> None:
         ("Tempo de acomodação (2%)", "≤ 18 s", f"{br(s['tempo_acomodacao_s'], 2)} s"),
         ("Sobressinal máximo", "≤ 10 %", f"{br(s['sobressinal_pct'], 2)} %"),
         ("Erro em regime", "≤ 1 pp", f"{br(abs(s['erro_regime_pp']), 2)} pp"),
-        ("Recuperação da perturbação", "≤ 18 s*", f"{br(s['recuperacao_perturbacao_s'], 2)} s"),
+        ("Recuperação da perturbação", "≤ 18 s", f"{br(s['recuperacao_perturbacao_s'], 2)} s"),
     ]
     for i, (name, goal, value) in enumerate(rows):
-        y = 33.6 - i * 4.4
+        y = 32.6 - i * 6.0
         ax.text(cols[0], y, name, fontsize=8.6, color=INK, va="center")
         ax.text(cols[1], y, goal, fontsize=8.6, color=INK, va="center")
         ax.text(cols[2], y, value, fontsize=8.6, color=INK, va="center", family="monospace")
         box(ax, cols[3] - 0.5, y - 1.4, 158.2, y + 1.4, fc="#e3f4ea", ec=OK, lw=0.8, r=0.5, z=2)
         ax.text(cols[3] + 0.4, y, "✓ ATENDE", fontsize=7.9, color=OK, weight="bold", va="center", zorder=3)
-    ax.text(113.5, 8.6, "* meta proposta pelo grupo: voltar a 65 ± 0,5% em até 18 s após t = 45 s.",
-            fontsize=7.4, color=INK_2, va="center")
-    ax.text(113.5, 6.2, "Status possíveis: ✓ ATENDE · ✗ NÃO ATENDE · … EM AVALIAÇÃO (antes do evento).",
-            fontsize=7.4, color=INK_2, va="center")
 
     # ---------------------------------------------------------------- marcações do design
     outline(ax, 2.0, 46.8, 36.5, 83.5); badge(ax, 2.6, 83.2, 1)
     outline(ax, 37.5, 47.3, 109.2, 75.6); badge(ax, 37.9, 75.3, 2)
     outline(ax, 37.5, 75.9, 109.2, 83.5); badge(ax, 37.9, 83.2, 3)
-    outline(ax, 111.5, 66.0, 159.5, 85.0); badge(ax, 112.0, 84.7, 4)
+    outline(ax, 111.5, 45.5, 159.5, 85.0); badge(ax, 112.0, 84.7, 4)
     outline(ax, 1.5, 1.0, 56.0, 44.5); badge(ax, 2.0, 44.2, 5)
     outline(ax, 58.0, 1.0, 110.0, 44.5); badge(ax, 58.4, 44.2, 6)
     outline(ax, 111.5, 2.5, 159.5, 44.0); badge(ax, 112.0, 43.8, 7)
