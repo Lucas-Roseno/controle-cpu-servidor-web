@@ -6,6 +6,8 @@ import pytest
 from controle_cpu import ModelParameters, make_time_grid
 from controle_cpu.controllers.pi import (
     ADOPTED_GAINS,
+    DESIGN_SIGMA,
+    DESIGN_ZETA,
     DiscretePI,
     PIGains,
     characteristic_polynomial,
@@ -29,8 +31,8 @@ def linear_summary(g: PIGains) -> dict:
 
 
 def test_characteristic_equation_and_fixed_pole_sum():
-    assert np.allclose(characteristic_polynomial(ADOPTED_GAINS), [6, 5, 1.88, 0.264])
-    for kp, ki in [(1, 0.1), (22, 6.6), (80, 30)]:
+    assert np.allclose(characteristic_polynomial(ADOPTED_GAINS), [6, 5, 1.96, 0.256])
+    for kp, ki in [(1, 0.1), (24, 6.4), (80, 30)]:
         assert closed_loop_poles(PIGains(kp, ki)).sum().real == pytest.approx(-5 / 6)
 
 
@@ -42,6 +44,22 @@ def test_pole_placement_matches_desired_polynomial():
     assert -pair.real / abs(pair) == pytest.approx(0.7)
     assert g.kp == pytest.approx(21.7687, abs=1e-4)
     assert g.ki == pytest.approx(6.5613, abs=1e-4)
+
+
+def test_adopted_design_rounds_sigma_030_allocation():
+    g = pole_placement_gains(DESIGN_ZETA, sigma=DESIGN_SIGMA)
+    poles = closed_loop_poles(g)
+    assert np.allclose(sorted(poles.real), [-0.3, -0.3, -(5 / 6 - 0.6)])
+    assert g.kp == pytest.approx(23.551, abs=1e-3)
+    assert g.ki == pytest.approx(6.4286, abs=1e-4)
+    assert abs(ADOPTED_GAINS.kp - g.kp) < 0.5 and abs(ADOPTED_GAINS.ki - g.ki) < 0.05
+
+
+def test_settling_is_not_bounded_by_slowest_pole_envelope():
+    # O polo real fica em −0,225 (mais lento que 5/18), mas a acomodação de 2% é menor que 4/(5/18).
+    slowest = -closed_loop_poles(ADOPTED_GAINS).real.max()
+    assert slowest < 5 / 18
+    assert linear_summary(ADOPTED_GAINS)["tempo_acomodacao_s"] < 4 / (5 / 18) * 0.65
 
 
 def test_sigma_quarter_is_cancellation_of_slow_pole():
@@ -74,14 +92,14 @@ def test_margins_of_adopted_pi():
     poly = loop_polynomials(ADOPTED_GAINS.numerator, ADOPTED_GAINS.denominator, P)
     m = stability_margins(poly["L_num"], poly["L_den"])
     assert math.isinf(m.gain_margin)
-    assert m.phase_margin_deg == pytest.approx(66.69, abs=0.05)
+    assert m.phase_margin_deg == pytest.approx(69.63, abs=0.05)
     assert m.phase_margin_deg >= 45
 
 
 def test_linear_simulation_matches_steady_state_commands():
     res = simulate_linear(T, ADOPTED_GAINS.numerator, ADOPTED_GAINS.denominator, P)
     before = np.searchsorted(T, 45) - 1
-    assert res.requested_increment_requests[0] == pytest.approx(22 * 25)
+    assert res.requested_increment_requests[0] == pytest.approx(24 * 25)
     assert res.requested_increment_requests[before] == pytest.approx(625, abs=0.1)
     assert res.requested_increment_requests[-1] == pytest.approx(425, abs=0.1)
     assert res.measured_cpu_percent[-1] == pytest.approx(65, abs=1e-2)

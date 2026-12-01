@@ -134,7 +134,7 @@ Três cenários representativos, derivados dos itens 15 e 16:
 
 - **Kp = 20** — conservador: `Mp = 2,5%`, `ts = 10,3 s`, sem saturação, `L_s ∈ [418; 800]`. Erro de regime 13,89 pp.
 - **Kp = 49,52** — no limite do requisito c: `Mp = 10%`, `L_s ∈ [319; 1.538]` (viola f no modelo linear).
-- **Kp = 600** — no limite do requisito d: `Mp = 51,9%` (viola c), `L_s ∈ [−6.567; 15.300]` (viola f brutalmente), `MF = 13,8°` (viola e).
+- **Kp = 600** — no limite do requisito d: `Mp = 51,9%` (viola c), `L_s ∈ [−6.567; 15.300]` (viola f brutalmente), `MF ≈ 24,0°` em ωc ≈ 1,95 rad/s (viola e).
 
 Entre eles, **Kp = 20** é o único compatível com a, b, c, e e f no modelo linear. Alternativas comparadas:
 
@@ -182,8 +182,8 @@ Na escala absoluta, a CPU parte de 40%, cruza o pico de **51,89% em t ≈ 6,9 s*
 A fase nunca cruza −180° ⇒ **MG = ∞** para todo `Kp > 0`. Quanto à margem de fase, `|L(jω)| = 0,04Kp/|(2jω + 1)(3jω + 1)|` tem máximo em ω = 0: `|L(0)| = 0,04Kp`. Enquanto `0,04Kp ≤ 1` (isto é, **Kp ≤ 25**), `|L| < 1` em toda frequência finita e não há ωc; a definição clássica de MF usa esse ponto, por isso diz-se que **MF = ∞** aqui.
 
 - Para o `Kp = 20` adotado: `|L(0)| = 0,8` ⇒ **MF = ∞** (sem cruzamento de 0 dB). O requisito e é atendido com folga máxima.
-- Para `Kp = 49`, aparece ωc ≈ 0,513 rad/s; a fase nesse ponto é `−53,13°`, então MF = `126,9°`, ainda muito acima de 45°.
-- Só com Kp ≫ 100 a MF cai abaixo de 45°. O projeto escolhido fica longe desse regime.
+- Para `Kp = 49`, `|L(0)| = 1,96`; o cruzamento de 0 dB ocorre em ωc ≈ 0,392 rad/s, onde a fase é `−87,7°`, então MF ≈ `92,3°`, ainda muito acima de 45°.
+- A MF vale exatamente 45° quando o cruzamento ocorre em ω = 1 rad/s (fase −135°), isto é, `0,04Kp = |(2j + 1)(3j + 1)| = √50` ⇒ `Kp ≈ 176,8`. Acima disso, a MF cai abaixo de 45°. O projeto escolhido fica longe desse regime.
 
 ![Bode do P](../../figures/p/bode_p.png)
 
@@ -193,7 +193,7 @@ A fase nunca cruza −180° ⇒ **MG = ∞** para todo `Kp > 0`. Quanto à marge
 
 - Em `t = 0⁺`, `u = Kp·25 = 500` ⇒ `L_s = 800`.
 - Em regime antes da perturbação, `u = 500·(1 − k·Kp/(1 + k·Kp)) = 500/1,8 = 277,78` ⇒ `L_s ≈ 578`. (Pelo teorema do valor final, `U(∞)/R = Kp·S(0) = 20/1,8`.)
-- Em `t = 45⁺`, o erro cai 8 pp, e o comando cai `Kp·8 = 160` ⇒ `L_s ≈ 418`. Em regime depois, `u ≈ 117,78`.
+- Em `t = 45⁺`, o erro cai 8 pp, e o comando cai `Kp·8 = 160` ⇒ `u ≈ 117,78` e `L_s ≈ 418` (mínimo). Em regime depois, o erro é 9,44 pp e `u = 20·9,44 ≈ 188,89` ⇒ `L_s ≈ 489`.
 
 Assim, **`L_s ∈ [418; 800] ⊂ [300; 1.200]`**: o P adotado **não satura**, e o modelo restrito acompanha o linear. A diferença máxima entre eles é de 0,04 pp, originada apenas do período de amostragem e do arredondamento.
 

@@ -1,73 +1,103 @@
 {
   "controlador": "PID",
   "responsavel": "Integrante 5",
-  "ganhos_texto": "Kp = 26 req/pp; Ki = 6,6 req/(pp·s); Kd = 2 req·s/pp; Tf = 0,5 s",
+  "ganhos_texto": "Kp = 26 req/pp; Ki = 7,2 req/(pp·s); Kd = 10 req·s/pp; Tf = 1,25 s",
   "estavel": true,
   "polos_malha_fechada": [
     [
-      -1.979593681842607,
-      0.0
+      -0.4500000000000042,
+      -0.19364916731037576
     ],
     [
-      -0.31860568106317166,
-      0.3221674209061035
+      -0.4500000000000042,
+      0.19364916731037576
     ],
     [
-      -0.31860568106317166,
-      -0.3221674209061035
+      -0.36666666666666264,
+      -0.15986105077708945
     ],
     [
-      -0.2165282893643823,
-      0.0
+      -0.36666666666666264,
+      0.15986105077708945
     ]
   ],
   "margens": {
     "ganho_db": "inf",
-    "fase_graus": 70.75193300738567,
-    "w_cruzamento_ganho_rad_s": 0.2619673069981918,
+    "fase_graus": 70.67999276396608,
+    "w_cruzamento_ganho_rad_s": 0.26728450643705454,
     "w_cruzamento_fase_rad_s": null
   },
   "linear": {
-    "tempo_subida_s": 5.606554322533621,
-    "tempo_acomodacao_s": 8.694657924742202,
-    "sobressinal_pct": 0.2847787328055915,
+    "tempo_subida_s": 5.495209917369628,
+    "tempo_acomodacao_s": 8.42071306434449,
+    "sobressinal_pct": 1.4391222951417149,
     "valor_final_pp": 25.0,
     "erro_regime_pp": 0.0,
-    "erro_antes_perturbacao_pp": 0.0004481950985848471,
-    "pico_perturbacao_pp": 7.999561950701164,
-    "recuperacao_perturbacao_s": 7.447918945805078,
-    "erro_final_pp": -0.0001401505582379059,
-    "cpu_max_pct": 72.99956195070116,
-    "u_solicitado_max_req": 789.0690567741443,
-    "u_solicitado_min_req": 372.4966034235274,
-    "limite_solicitado_max_req": 1089.0690567741444,
-    "limite_solicitado_min_req": 672.4966034235274,
-    "limite_aplicado_max_req": 1089.0690567741444,
-    "limite_aplicado_min_req": 672.4966034235274,
+    "erro_antes_perturbacao_pp": 1.1522426994758916e-06,
+    "pico_perturbacao_pp": 7.99999897127347,
+    "recuperacao_perturbacao_s": 7.25433570784211,
+    "erro_final_pp": -3.291927797022254e-07,
+    "cpu_max_pct": 72.99999897127347,
+    "u_solicitado_max_req": 853.3227883382172,
+    "u_solicitado_min_req": 351.93672112505783,
+    "limite_solicitado_max_req": 1153.3227883382172,
+    "limite_solicitado_min_req": 651.9367211250578,
+    "limite_aplicado_max_req": 1153.3227883382172,
+    "limite_aplicado_min_req": 651.9367211250578,
     "saturou": false,
     "fracao_tempo_saturado": 0.0
   },
   "restrito": {
-    "tempo_subida_s": 5.526898503935374,
-    "tempo_acomodacao_s": 8.456388673407938,
-    "sobressinal_pct": 0.7754861358996266,
-    "valor_final_pp": 24.999938702360488,
-    "erro_regime_pp": 6.129763951179257e-05,
-    "erro_antes_perturbacao_pp": 6.129763951179257e-05,
-    "pico_perturbacao_pp": 7.999940704125592,
-    "recuperacao_perturbacao_s": 7.331648280783533,
-    "erro_final_pp": -1.7042437303160796e-05,
-    "cpu_max_pct": 72.99994070412559,
-    "u_solicitado_max_req": 792.7043850680301,
-    "u_solicitado_min_req": 371.3200093991886,
-    "limite_solicitado_max_req": 1092.7043850680302,
-    "limite_solicitado_min_req": 671.3200093991886,
-    "limite_aplicado_max_req": 1093.0,
-    "limite_aplicado_min_req": 671.0,
+    "tempo_subida_s": 5.406452887298201,
+    "tempo_acomodacao_s": 8.203073620509725,
+    "sobressinal_pct": 1.8529253612289516,
+    "valor_final_pp": 25.000009506194885,
+    "erro_regime_pp": -9.506194885489094e-06,
+    "erro_antes_perturbacao_pp": -9.506194885489094e-06,
+    "pico_perturbacao_pp": 8.0000091937181,
+    "recuperacao_perturbacao_s": 7.125384334512468,
+    "erro_final_pp": 4.503390169219301e-06,
+    "cpu_max_pct": 73.0000091937181,
+    "u_solicitado_max_req": 845.864887256033,
+    "u_solicitado_min_req": 354.0313070620674,
+    "limite_solicitado_max_req": 1145.864887256033,
+    "limite_solicitado_min_req": 654.0313070620674,
+    "limite_aplicado_max_req": 1146.0,
+    "limite_aplicado_min_req": 654.0,
     "saturou": false,
     "fracao_tempo_saturado": 0.0
   },
   "restrito_descricao": "PID discreto, Ts = 0,1 s; derivada filtrada por Euler regressivo, integração condicional anti-windup; L_s saturado em [300, 1.200] e arredondado para inteiro.",
-  "responsavel_nome": "Arthur Santana",
-  "filtro_derivativo_s": 0.5
+  "filtro_derivativo_s": 1.25,
+  "ganho_alta_frequencia_req_pp": 34.0,
+  "polos_ideais": [
+    [
+      -0.2999999999999999,
+      0.26457513110645925
+    ],
+    [
+      -0.2999999999999999,
+      -0.26457513110645925
+    ],
+    [
+      -0.29999999999999993,
+      0.0
+    ]
+  ],
+  "atende_linear": {
+    "a_subida": true,
+    "b_acomodacao": true,
+    "c_sobressinal": true,
+    "d_erro": true,
+    "e_margem_fase": true,
+    "f_limite": true
+  },
+  "atende_restrito": {
+    "a_subida": true,
+    "b_acomodacao": true,
+    "c_sobressinal": true,
+    "d_erro": true,
+    "e_margem_fase": true,
+    "f_limite": true
+  }
 }

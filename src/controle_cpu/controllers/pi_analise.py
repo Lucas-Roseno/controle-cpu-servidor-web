@@ -29,6 +29,7 @@ from ..model import ModelParameters, make_time_grid, simulate_open_loop, step_si
 from .pi import (
     ADOPTED_GAINS,
     ANTI_WINDUP_MODES,
+    DESIGN_SIGMA,
     DESIGN_ZETA,
     DiscretePI,
     PIGains,
@@ -137,7 +138,8 @@ def _save(fig, path: Path) -> None:
 
 def figure_design_space(p: ModelParameters, t: np.ndarray, path: Path) -> None:
     zetas = np.linspace(0.45, 1.0, 45)
-    families = [(optimal_sigma(p), "σ = 5/18 (partes reais iguais)", BLUE),
+    families = [(DESIGN_SIGMA, "σ = 0,30 (família adotada)", BLUE),
+                (optimal_sigma(p), "σ = 5/18 (partes reais iguais)", AQUA),
                 (0.25, "σ = 1/4 (Ti = τ₂, cancelamento)", ORANGE)]
     fig, axes = plt.subplots(2, 3, figsize=(12, 6.4), layout="constrained")
     panels = [("tempo_subida_s", "Tempo de subida (s)", REQUIREMENTS["tr"]),
@@ -168,7 +170,7 @@ def figure_design_space(p: ModelParameters, t: np.ndarray, path: Path) -> None:
     axes[0, 0].text(DESIGN_ZETA + 0.01, axes[0, 0].get_ylim()[1] * 0.92, "ζ = 0,7", color=INK_2, fontsize=9)
     axes[1, 2].text(0.46, 4 / REQUIREMENTS["ts"] + 0.004, "4/18 s⁻¹ (ts ≈ 18 s)", color=INK_2, fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncol=2, frameon=False)
+    fig.legend(handles, labels, loc="outside lower center", ncol=3, frameon=False)
     fig.suptitle("Espaço de projeto do PI: linhas pontilhadas = requisitos", color=INK, fontsize=12)
     _save(fig, path)
 
@@ -185,7 +187,7 @@ def _track_branches(gains: np.ndarray, roots_fn) -> np.ndarray:
 
 
 def figure_root_locus(p: ModelParameters, path: Path) -> None:
-    """LGR em função de Kp com Ti = 10/3 s fixo (zero do PI em −0,3 s⁻¹)."""
+    """LGR em função de Kp com Ti do projeto adotado fixo (zero do PI em −Ki/Kp)."""
     ti = ADOPTED_GAINS.ti
     kps = np.concatenate([[0.0], np.logspace(-3, 3.3, 1500)])
     branches = _track_branches(kps, lambda kp: closed_loop_poles(PIGains(kp, kp / ti), p))
@@ -204,13 +206,13 @@ def figure_root_locus(p: ModelParameters, path: Path) -> None:
     ax.axvline(-sigma_min, color=MUTED, lw=1, ls="--")
     for i in range(branches.shape[1]):
         ax.plot(branches[:, i].real, branches[:, i].imag, color=BLUE, lw=2,
-                label="LGR (Kp de 0 a ∞, Ti = 10/3 s)" if i == 0 else None)
+                label=f"LGR (Kp de 0 a ∞, Ti = {br(ti)} s)" if i == 0 else None)
     open_poles = np.roots(np.polymul([1, 0], p.denominator))
     ax.plot(open_poles.real, open_poles.imag, "x", color=INK, ms=10, mew=2, label="Polos de malha aberta")
-    ax.plot([ADOPTED_GAINS.zero], [0], "o", mfc="white", mec=INK, ms=9, mew=2, label="Zero do PI (−0,3)")
+    ax.plot([ADOPTED_GAINS.zero], [0], "o", mfc="white", mec=INK, ms=9, mew=2, label=f"Zero do PI ({br(ADOPTED_GAINS.zero, 3)})")
     adopted = closed_loop_poles(ADOPTED_GAINS, p)
     ax.plot(adopted.real, adopted.imag, "s", color=ORANGE, ms=9, mec="white", mew=1.5,
-            label="Polos adotados (Kp = 22)")
+            label=f"Polos adotados (Kp = {br(ADOPTED_GAINS.kp, 0)})")
     for pole in adopted:
         if pole.imag >= -1e-9:
             txt = f"{br(pole.real, 3)}" + (f" ± j{br(pole.imag, 3)}" if pole.imag > 1e-9 else "")
@@ -241,7 +243,8 @@ def figure_bode(p: ModelParameters, margins, path: Path) -> None:
     am.semilogx(w, mag, color=BLUE, lw=2)
     am.axhline(0, color=INK_2, ls=":", lw=1.2)
     am.set_ylabel("|L(jω)| (dB)")
-    am.set_title("Bode de L(s) = C(s)G(s), PI com Kp = 22 e Ki = 6,6", color=INK, loc="left")
+    am.set_title(f"Bode de L(s) = C(s)G(s), PI com Kp = {br(ADOPTED_GAINS.kp, 0)} e Ki = {br(ADOPTED_GAINS.ki, 1)}",
+                 color=INK, loc="left")
     am.annotate(f"ωc = {br(margins.gain_crossover_rad_s, 3)} rad/s",
                 (margins.gain_crossover_rad_s, 0), xytext=(12, 18), textcoords="offset points",
                 color=INK, fontsize=9)
@@ -372,13 +375,15 @@ def _result_row(label: str, ev: dict) -> list[str]:
 
 def build_report(p: ModelParameters, t: np.ndarray, out_doc: Path, out_json: Path) -> dict:
     sigma = optimal_sigma(p)
-    exact = pole_placement_gains(DESIGN_ZETA, sigma, p)
+    exact = pole_placement_gains(DESIGN_ZETA, DESIGN_SIGMA, p)
+    equal_real = pole_placement_gains(DESIGN_ZETA, sigma, p)
     candidates = [
         ("Ti = τ₁ = 2 s (cancela −1/2), ζ = 0,7", pole_placement_gains(0.7, 1 / 6, p)),
         ("Ti = τ₂ = 3 s (cancela −1/3), ζ = 0,7", pole_placement_gains(0.7, 0.25, p)),
-        ("σ = 5/18, ζ = 0,6", pole_placement_gains(0.6, sigma, p)),
-        ("σ = 5/18, ζ = 0,7 (exato)", exact),
-        ("σ = 5/18, ζ = 0,8", pole_placement_gains(0.8, sigma, p)),
+        ("σ = 5/18 (partes reais iguais), ζ = 0,7", equal_real),
+        ("σ = 0,30, ζ = 0,6", pole_placement_gains(0.6, DESIGN_SIGMA, p)),
+        ("σ = 0,30, ζ = 0,7 (exato)", exact),
+        ("σ = 0,30, ζ = 0,8", pole_placement_gains(0.8, DESIGN_SIGMA, p)),
         ("**Adotado** (arredondado)", ADOPTED_GAINS),
     ]
     cand_rows = [_result_row(label, evaluate_linear(g, p, t)) for label, g in candidates]
@@ -393,6 +398,7 @@ def build_report(p: ModelParameters, t: np.ndarray, out_doc: Path, out_json: Pat
 
     # Robustez: ±20% em cada parâmetro da planta, com os ganhos fixos.
     cancel = pole_placement_gains(0.7, 0.25, p)
+    robust_designs = (ADOPTED_GAINS, equal_real, cancel)
     robust_rows = []
     for name, field, factor in [("Nominal", None, 1.0), ("k −20%", "gain_pp_per_request", 0.8),
                                 ("k +20%", "gain_pp_per_request", 1.2), ("τ₁ −20%", "admission_time_s", 0.8),
@@ -400,11 +406,26 @@ def build_report(p: ModelParameters, t: np.ndarray, out_doc: Path, out_json: Pat
                                 ("τ₂ +20%", "cpu_time_s", 1.2)]:
         pv = p if field is None else replace(p, **{field: getattr(p, field) * factor})
         row = [name]
-        for g in (ADOPTED_GAINS, cancel):
+        for g in robust_designs:
             ev = evaluate_linear(g, pv, t)
-            row += [br(ev["summary"]["tempo_subida_s"]), br(ev["summary"]["tempo_acomodacao_s"]),
-                    br(ev["summary"]["sobressinal_pct"]), br(ev["margins"].phase_margin_deg, 1)]
+            row += [br(ev["summary"]["tempo_acomodacao_s"]), br(ev["summary"]["sobressinal_pct"])]
+        row.append(br(evaluate_linear(ADOPTED_GAINS, pv, t)["margins"].phase_margin_deg, 1))
         robust_rows.append(row)
+    worst = [["Pior dos 8 cantos (±20% simultâneos)"]]
+    corner_pm = []
+    for g in robust_designs:
+        ts_list, mp_list = [], []
+        for fk, f1, f2 in itertools.product((0.8, 1.2), repeat=3):
+            pv = replace(p, gain_pp_per_request=p.gain_pp_per_request * fk,
+                         admission_time_s=p.admission_time_s * f1, cpu_time_s=p.cpu_time_s * f2)
+            ev = evaluate_linear(g, pv, t)
+            ts_list.append(ev["summary"]["tempo_acomodacao_s"])
+            mp_list.append(ev["summary"]["sobressinal_pct"])
+            if g is ADOPTED_GAINS:
+                corner_pm.append(ev["margins"].phase_margin_deg)
+        worst[0] += [br(max(ts_list)), br(max(mp_list))]
+    worst[0].append(br(min(corner_pm), 1))
+    robust_rows += worst
 
     # Discretização: período de atualização do controlador (sem saturação/arredondamento).
     disc_rows = []
@@ -467,11 +488,11 @@ def build_report(p: ModelParameters, t: np.ndarray, out_doc: Path, out_json: Pat
 ## Ganhos adotados
 
 - `Kp = {br(ADOPTED_GAINS.kp)} req/pp`, `Ki = {br(ADOPTED_GAINS.ki, 3)} req/(pp·s)`, `Ti = Kp/Ki = {br(ADOPTED_GAINS.ti, 4)} s`, zero do PI em `s = {br(ADOPTED_GAINS.zero, 3)} s⁻¹`.
-- Valores exatos da alocação (σ = 5/18, ζ = 0,7): `Kp = {br(exact.kp, 3)}`, `Ki = {br(exact.ki, 4)}`.
+- Valores exatos da alocação (σ = {br(DESIGN_SIGMA)}, ζ = {br(DESIGN_ZETA, 1)}, p₃ = 5/6 − 2σ = {br(5 / 6 - 2 * DESIGN_SIGMA, 4)}): `Kp = {br(exact.kp, 3)}`, `Ki = {br(exact.ki, 4)}`.
 - Equação característica: `6s³ + 5s² + {br(1 + 0.04 * ADOPTED_GAINS.kp, 2)}s + {br(0.04 * ADOPTED_GAINS.ki, 3)} = 0`.
 - Polos de malha fechada: `{br_poles(adopted["poles"], 4)}` s⁻¹.
 - Primeira coluna de Routh: `{", ".join(br(v, 4) for v in rf)}` (todos positivos ⇒ estável).
-  Limite de estabilidade para `Kp = 22`: `0 < Ki < {br(ki_stability_limit(ADOPTED_GAINS.kp, p), 2)} req/(pp·s)`.
+  Limite de estabilidade para `Kp = {br(ADOPTED_GAINS.kp, 0)}`: `0 < Ki < {br(ki_stability_limit(ADOPTED_GAINS.kp, p), 2)} req/(pp·s)`.
 - Margens: MG = {br(margins.gain_margin_db)} dB, MF = {br(margins.phase_margin_deg, 2)}° em ωc = {br(margins.gain_crossover_rad_s, 4)} rad/s.
 
 ## Candidatos de sintonia (modelo linear)
@@ -500,10 +521,11 @@ Efeito do limite inteiro: desvio máximo de `{br(rounding_effect, 3)} pp` em rel
 
 ## Robustez a erros de modelo (ganhos fixos, linear)
 
-{md_table(["Planta", "tr adotado", "ts adotado", "Mp adotado", "MF adotado",
-           "tr cancel.", "ts cancel.", "Mp cancel.", "MF cancel."], robust_rows)}
+{md_table(["Planta", "ts adotado", "Mp adotado", "ts σ = 5/18", "Mp σ = 5/18",
+           "ts cancel.", "Mp cancel.", "MF adotado"], robust_rows)}
 
-"Adotado": Kp = 22, Ki = 6,6. "Cancel.": Ti = 3 s, Kp = {br(cancel.kp)}. Tempos em s, Mp em %, MF em graus.
+"Adotado": Kp = {br(ADOPTED_GAINS.kp, 0)}, Ki = {br(ADOPTED_GAINS.ki, 1)}. "σ = 5/18": Kp = {br(equal_real.kp)}, Ki = {br(equal_real.ki, 3)}.
+"Cancel.": Ti = 3 s, Kp = {br(cancel.kp)}. Tempos em s, Mp em %, MF em graus.
 
 ## Período de atualização do controlador (sem saturação nem arredondamento)
 
@@ -518,7 +540,8 @@ Efeito do limite inteiro: desvio máximo de `{br(rounding_effect, 3)} pp` em rel
 
     salvar_resultado(
         out_json, "PI",
-        ganhos_texto="Kp = 22 req/pp; Ki = 6,6 req/(pp·s) (Ti = 3,33 s)",
+        ganhos_texto=(f"Kp = {br(ADOPTED_GAINS.kp, 0)} req/pp; Ki = {br(ADOPTED_GAINS.ki, 1)} req/(pp·s) "
+                      f"(Ti = {br(ADOPTED_GAINS.ti)} s)"),
         estavel=adopted["stable"], polos=list(adopted["poles"]), margens=margins,
         linear=s_lin, restrito=s_con,
         restrito_descricao=("PI discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para "
@@ -527,8 +550,10 @@ Efeito do limite inteiro: desvio máximo de `{br(rounding_effect, 3)} pp` em rel
             "ganhos": {"Kp": {"valor": ADOPTED_GAINS.kp, "unidade": "req/pp"},
                        "Ki": {"valor": ADOPTED_GAINS.ki, "unidade": "req/(pp·s)"},
                        "Ti": {"valor": ADOPTED_GAINS.ti, "unidade": "s"}},
-            "funcao_transferencia": "C(s) = 22 + 6,6/s = (22s + 6,6)/s",
-            "equacao_caracteristica": "6s³ + 5s² + 1,88s + 0,264 = 0",
+            "funcao_transferencia": (f"C(s) = {br(ADOPTED_GAINS.kp, 0)} + {br(ADOPTED_GAINS.ki, 1)}/s = "
+                                     f"({br(ADOPTED_GAINS.kp, 0)}s + {br(ADOPTED_GAINS.ki, 1)})/s"),
+            "equacao_caracteristica": (f"6s³ + 5s² + {br(1 + 0.04 * ADOPTED_GAINS.kp, 2)}s + "
+                                       f"{br(0.04 * ADOPTED_GAINS.ki, 3)} = 0"),
             "atende_linear": meets(s_lin, margins.phase_margin_deg),
             "atende_restrito": meets(s_con, margins.phase_margin_deg, linear=False),
         },
