@@ -1,5 +1,7 @@
 # Design congelado da interface — Laboratório (entrega de 24/11/2026)
 
+> Entrega já concluída e mantida como registro. A versão final animada está em [simulador.md](simulador.md); ela resolve os pontos em aberto listados no fim desta página (meta de recuperação de 18 s, cenários de saturação e escolha do PI, agora com `Kp = 24` e `Ki = 6,4`).
+
 ![Design congelado](../../figures/interface/design_congelado.png)
 
 Imagem estática de planejamento, sem animação e sem ligação com o backend. Ela é gerada por `scripts/render_design_congelado.py`. Os números exibidos formam um quadro de exemplo em **t = 60 s**, tirado da simulação do PI adotado (`C(s) = 22 + 6,6/s`). As marcações roxas numeradas são anotações do design e não fazem parte da interface.
