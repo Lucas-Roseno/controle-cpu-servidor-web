@@ -174,7 +174,7 @@ Z(s)/D(s) = S(s) = (1,5s + 1)(6s² + 5s + 1)/(9s³ + 13,5s² + 7,94s + 1,48)
 5. **Dependência do modelo.** Com ±20% em `k`, `τ₁` e `τ₂`, os requisitos a, b, c continuam atendidos (pior `ts = 7,7 s` com τ₂ −20%, `Mp ≤ 2,6%`), porque a malha é bem amortecida e o cancelamento não é crítico. Com `k +20%`, porém, `L_s` mínimo cai a 298 req., abaixo de 300 (a saturação absorve isso). O erro de regime varia de 15,9 a 18,1 pp.
 6. **Implementação discreta.** Exige `Ts ≤ 1 s`.
 
-**Conclusão.** O PD adotado apresenta erro de regime de 16,9 pp e não cumpre o requisito d. O PI já implementado atende aos requisitos avaliados; o PID ainda precisa ser entregue e avaliado. Outras sintonias de PD com saturação exigem análise própria de estabilidade, desempenho e esforço, sem aplicar a elas a restrição deduzida para o comando linear sem saturação.
+**Conclusão.** O PD adotado apresenta erro de regime de 16,9 pp e não cumpre o requisito d. PI e PID atendem a todos os requisitos (ver a [tabela comparativa](../tabela_comparativa.md)). Outras sintonias de PD com saturação exigem análise própria de estabilidade, desempenho e esforço, sem aplicar a elas a restrição deduzida para o comando linear sem saturação.
 
 ## Como reproduzir
 

@@ -60,7 +60,7 @@ Para reproduzir os resultados teóricos de PID, tabela e gráficos dos quatro co
 ```bash
 PYTHONPATH=src python3 -m controle_cpu.controllers.pid_analise
 PYTHONPATH=src python3 -m controle_cpu.comparacao
-PYTHONPATH=src python3 -m controle_cpu.graficos_comparativos --figures figures/comparacao_teoria
+PYTHONPATH=src python3 -m controle_cpu.graficos_comparativos
 ```
 
 Responsabilidades do grupo: Lucas (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela), Luís Fernando (PD e gráficos) e Arthur Santana (PID e conclusão atribuídos). A seção PID e a conclusão foram completadas nesta entrega a pedido de Lucas. A interface animada do laboratório é uma entrega separada.

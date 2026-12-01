@@ -18,9 +18,9 @@ L_s máx é o limite **solicitado** pelo controlador (300 + u), que pode exceder
 | Controlador | Ganhos | Estável? | tr (s) | ts (s) | Mp (%) | Erro regime (pp) | MG | MF | L_s máx (req.) | Pico após 45 s (pp) | Recuperação (s) | Erro em 90 s (pp) | Atende a–f? |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **P** | Kp = 20 req/pp | sim | 4,25 | 10,27 | 2,52 | 13,889 | ∞ | ∞° | 800 | −9,53 | não retorna | 9,444 | **não** |
-| **PI** | Kp = 22 req/pp; Ki = 6,6 req/(pp·s) (Ti = 3,33 s) | sim | 5,66 | 14,41 | 3,30 | 0,000 | ∞ | 66,7° | 1069 | 8,00 | 7,53 | 0,000 | sim |
+| **PI** | Kp = 24 req/pp; Ki = 6,4 req/(pp·s) (Ti = 3,75 s) | sim | 5,72 | 8,76 | 0,93 | 0,000 | ∞ | 69,6° | 1073 | 8,00 | 7,63 | 0,000 | sim |
 | **PD** | Kp = 12 req/pp; Td = 1,5 s; N = 1 (Tf = 1,5 s) | sim | 3,68 | 5,71 | 0,92 | 16,892 | ∞ | ∞° | 900 | −11,51 | não retorna | 11,486 | **não** |
-| **PID** | Kp = 26 req/pp; Ki = 6,6 req/(pp·s); Kd = 2 req·s/pp; Tf = 0,5 s | sim | 5,61 | 8,69 | 0,28 | 0,000 | ∞ | 70,8° | 1089 | 8,00 | 7,45 | 0,000 | sim |
+| **PID** | Kp = 26 req/pp; Ki = 7,2 req/(pp·s); Kd = 10 req·s/pp; Tf = 1,25 s | sim | 5,50 | 8,42 | 1,44 | 0,000 | ∞ | 70,7° | 1153 | 8,00 | 7,25 | 0,000 | sim |
 
 ## Modelo com restrições de atuação
 
@@ -30,9 +30,9 @@ modelo linear contínuo, pois a margem não se define para o sistema saturado.
 | Controlador | Ganhos | Estável? | tr (s) | ts (s) | Mp (%) | Erro regime (pp) | MG | MF | L_s máx (req.) | Pico após 45 s (pp) | Recuperação (s) | Erro em 90 s (pp) | Atende a–f? |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **P** | Kp = 20 req/pp | sim | 4,21 | 10,29 | 2,62 | 13,880 | ∞ | ∞° | 800 | −9,54 | não retorna | 9,440 | **não** |
-| **PI** | Kp = 22 req/pp; Ki = 6,6 req/(pp·s) (Ti = 3,33 s) | sim | 5,60 | 14,90 | 3,92 | 0,000 | ∞ | 66,7° | 1074 | 8,00 | 7,46 | 0,000 | sim |
+| **PI** | Kp = 24 req/pp; Ki = 6,4 req/(pp·s) (Ti = 3,75 s) | sim | 5,65 | 8,55 | 1,47 | 0,000 | ∞ | 69,6° | 1076 | 8,00 | 7,54 | 0,000 | sim |
 | **PD** | Kp = 12 req/pp; Td = 1,5 s; N = 1 (Tf = 1,5 s) | sim | 3,66 | 5,65 | 1,03 | 16,880 | ∞ | ∞° | 881 | −11,52 | não retorna | 11,480 | **não** |
-| **PID** | Kp = 26 req/pp; Ki = 6,6 req/(pp·s); Kd = 2 req·s/pp; Tf = 0,5 s | sim | 5,53 | 8,46 | 0,78 | 0,000 | ∞ | 70,8° | 1093 | 8,00 | 7,33 | 0,000 | sim |
+| **PID** | Kp = 26 req/pp; Ki = 7,2 req/(pp·s); Kd = 10 req·s/pp; Tf = 1,25 s | sim | 5,41 | 8,20 | 1,85 | 0,000 | ∞ | 70,7° | 1146 | 8,00 | 7,13 | 0,000 | sim |
 
 - **P**: P discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MG = ∞.
 - **PI**: PI discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para inteiro; integração condicional (anti-windup)
@@ -42,9 +42,9 @@ modelo linear contínuo, pois a margem não se define para o sistema saturado.
 ## Polos de malha fechada
 
 - **P**: −0,417 ± j0,356 s⁻¹
-- **PI**: −0,279 ± j0,286; −0,276 s⁻¹
+- **PI**: −0,304 ± j0,312; −0,225 s⁻¹
 - **PD**: −0,583 ± j0,391; −0,333 s⁻¹
-- **PID**: −1,980; −0,319 ± j0,322; −0,217 s⁻¹
+- **PID**: −0,450 ± j0,194; −0,367 ± j0,160 s⁻¹
 
 ## Como incluir um controlador
 

@@ -52,7 +52,44 @@ def ideal_pole_placement(sigma: float, zeta: float, third_pole: float,
     return kp, ki, kd
 
 
-ADOPTED_GAINS = PIDGains(kp=26.0, ki=6.6, kd=2.0, tf=0.5)
+def filter_time_for_kick(kp: float, kd: float, high_freq_gain: float) -> float:
+    """Tf que faz C(∞) = Kp + Kd/Tf igual ao ganho de alta frequência pedido.
+
+    O salto do comando no degrau de referência é u(0⁺) = r·C(∞); com
+    r = 25 pp e u ≤ 900 req, exige-se C(∞) ≤ 36 req/pp.
+    """
+    if not high_freq_gain > kp > 0 or kd <= 0:
+        raise ValueError("Exige C(∞) > Kp > 0 e Kd > 0.")
+    return kd / (high_freq_gain - kp)
+
+
+def actuator_time_bound(fraction: float, p: ModelParameters | None = None) -> float:
+    """Menor instante em que QUALQUER controlador com 0 ≤ u ≤ u_máx leva y a fraction·r.
+
+    A resposta impulsiva de G é não negativa (duas etapas de 1ª ordem), logo
+    y(t) ≤ k·u_máx·[1 + 2e^(−t/2) − 3e^(−t/3)], com igualdade para u = u_máx.
+    """
+    from scipy.optimize import brentq
+
+    p = p or ModelParameters()
+    t1, t2 = p.admission_time_s, p.cpu_time_s
+    y_max = p.gain_pp_per_request * (p.max_limit_requests - p.nominal_limit_requests)
+    target = fraction * p.reference_increment_pp
+    if not 0 < target < y_max:
+        raise ValueError("Fração fora do alcance do atuador.")
+
+    def step(t: float) -> float:
+        return y_max * (1 - (t1 * math.exp(-t / t1) - t2 * math.exp(-t / t2)) / (t1 - t2)) - target
+
+    return float(brentq(step, 1e-9, 100 * (t1 + t2)))
+
+
+# Projeto: polos ideais −0,30 ± j0,2646 (ζ = 0,75) e −0,30; C(∞) = 34 req/pp.
+DESIGN_SIGMA = 0.30
+DESIGN_ZETA = 0.75
+DESIGN_THIRD_POLE = 0.30
+DESIGN_HIGH_FREQ_GAIN = 34.0
+ADOPTED_GAINS = PIDGains(kp=26.0, ki=7.2, kd=10.0, tf=1.25)
 
 
 @dataclass

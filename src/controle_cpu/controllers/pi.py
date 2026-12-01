@@ -13,6 +13,11 @@ Como o coeficiente de s² não depende dos ganhos, a soma dos polos de malha
 fechada é sempre −a₁/a₂ = −5/6 s⁻¹. O projeto escolhe onde distribuir essa
 soma: um par com parte real −σ e amortecimento ζ, e um polo real em
 −p₃ = −(a₁/a₂ − 2σ).
+
+A soma fixa limita a parte real do polo mais lento a 5/18 s⁻¹, mas não a
+acomodação de 2%: ela depende também dos resíduos de cada modo. O projeto
+adotado usa σ = 0,30 > 5/18 para o par e aceita p₃ = 7/30 mais lento, porque
+a cauda negativa do polo real compensa o sobressinal do par.
 """
 
 from __future__ import annotations
@@ -56,8 +61,9 @@ class PIGains:
         return np.array([1.0, 0.0])
 
 
-# Ganhos adotados: arredondamento de pole_placement_gains(0.7) = (21,77; 6,561).
-ADOPTED_GAINS = PIGains(kp=22.0, ki=6.6)
+# Ganhos adotados: arredondamento de pole_placement_gains(0.7, 0.30) = (23,55; 6,429).
+ADOPTED_GAINS = PIGains(kp=24.0, ki=6.4)
+DESIGN_SIGMA = 0.30
 DESIGN_ZETA = 0.7
 
 
@@ -77,7 +83,7 @@ def pole_placement_gains(zeta: float, sigma: float | None = None,
 
     Igualando a s³ + (a₁/a₂)s² + [(1 + k·Kp)/a₂]s + k·Ki/a₂:
         Kp = [a₂(ωₙ² + 2σp₃) − 1]/k,   Ki = a₂ωₙ²p₃/k.
-    σ = 5/18 iguala as partes reais (projeto adotado); σ = 1/4 equivale a
+    σ = 5/18 iguala as partes reais; σ = 0,30 é o projeto adotado; σ = 1/4 equivale a
     Ti = τ₂ (cancelamento do polo lento); σ = 1/6, a Ti = τ₁.
     """
     p = p or ModelParameters()
