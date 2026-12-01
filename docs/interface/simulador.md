@@ -36,7 +36,7 @@ A cada quadro, o simulador [`SimuladorTempoReal`](../../src/controle_cpu/interfa
 2. o limite é saturado em [300, 1.200] e arredondado para inteiro;
 3. a planta é integrada exatamente por `Ts`.
 
-Todos os elementos da tela (painel de variáveis, fluxo de requisições, medidor de admissão, barras da CPU, gráficos e requisitos) são redesenhados a partir desse estado. Não há curva pré-calculada: o controlador roda passo a passo enquanto a animação acontece. O teste `tests/test_interface.py` confere, amostra por amostra, que o resultado é idêntico ao de `simulate_constrained`, usado na tabela do item 25.
+Todos os elementos da tela (painel de variáveis, fluxo de requisições, medidor de admissão, gráfico de CPU, gráficos e requisitos) são redesenhados a partir desse estado. Não há curva pré-calculada: o controlador roda passo a passo enquanto a animação acontece. O teste `tests/test_interface.py` confere, amostra por amostra, que o resultado é idêntico ao de `simulate_constrained`, usado na tabela do item 25.
 
 Os controladores são os adotados no trabalho teórico: **PI** `Kp = 24`, `Ki = 6,4` (recomendado no item 27) e **PID** `Kp = 26`, `Ki = 7,2`, `Kd = 10`, `Tf = 1,25 s`. Ambos usam integração condicional como anti-windup.
 
@@ -45,8 +45,8 @@ Os controladores são os adotados no trabalho teórico: **PI** `Kp = 24`, `Ki = 
 | Requisito do enunciado | Onde aparece na tela |
 |---|---|
 | Variáveis de interesse no canto superior esquerdo, atualizadas continuamente | Painel 1: `t`, CPU medida, referência, erro, carga extra `d`, limite desejado, `L_s` solicitado, `L_ef` efetivo, `u` e estado de saturação; cronômetro de 0 a 90 s com a marca da perturbação |
-| Representação visual animada do sistema | Painel 2: usuários enviando requisições (círculos que andam mais rápido quando o limite efetivo sobe), medidor da admissão com `L_ef` e o marcador ▼ de `L_s`, e a CPU como num gerenciador de tarefas (uma barra por segundo, rolando) |
-| Perturbação representada e animada | Faixa de alerta que muda de verde para vermelho em t = 45 s; requisições pesadas como círculos vermelhos maiores; parte vermelha das barras de CPU igual à carga extra |
+| Representação visual animada do sistema | Painel 2: usuários enviando requisições (círculos que andam mais rápido quando o limite efetivo sobe), medidor da admissão com `L_ef` e o marcador ▼ de `L_s`, e o gráfico de CPU no estilo do Gerenciador de Tarefas (linha com área preenchida, grade azul que se move, últimos 60 s rolando da direita para a esquerda) |
+| Perturbação representada e animada | Faixa de alerta que muda de verde para vermelho em t = 45 s; requisições pesadas como círculos vermelhos maiores; o pico causado pela carga extra aparece no gráfico de CPU |
 | Equação do controlador como imagem estática, no formato `C(s) = K_P + K_I/s + K_D s` | Painel 4: forma geral e forma com os valores do controlador em uso, com unidades. No PID, a nota indica a derivada filtrada usada na implementação |
 | Gráficos da variável controlada e da manipulada, com grandezas, unidades e referências | Painel 5: CPU (%) com a referência e a faixa de ±2%. Painel 6: limite de concorrência (requisições), com o desejado antes da saturação, o solicitado e o efetivo |
 | Saturação implementada e representada | Zonas hachuradas acima de 1.200 e abaixo de 300; curva tracejada do limite desejado ultrapassando a faixa; pontos vermelhos nos instantes saturados; contorno vermelho e aviso "SATURADO" na admissão |
@@ -68,7 +68,7 @@ O cenário 2 com e sem anti-windup é a demonstração mais clara de saturação
 |---|---|
 | ![](../../figures/interface/simulador_saturacao_pi.png) | ![](../../figures/interface/simulador_windup_pi.png) |
 
-Instante logo após a perturbação, com as requisições pesadas e a parte vermelha nas barras:
+Instante logo após a perturbação, com as requisições pesadas e o pico no gráfico de CPU:
 
 ![Perturbação em andamento](../../figures/interface/simulador_perturbacao_pi.png)
 
@@ -78,7 +78,7 @@ PID no cenário de saturação no mínimo:
 
 ## Roteiro sugerido para a apresentação (10 min)
 
-1. **Cenário nominal com PI** (tecla `1`, velocidade 2×): apresentar as áreas da tela, a subida, os requisitos sendo aprovados e a perturbação em 45 s (faixa vermelha, requisições pesadas, barras vermelhas, recuperação).
+1. **Cenário nominal com PI** (tecla `1`, velocidade 2×): apresentar as áreas da tela, a subida, os requisitos sendo aprovados e a perturbação em 45 s (faixa vermelha, requisições pesadas, pico no gráfico de CPU, recuperação).
 2. **Tecla `C`**: mesmo cenário com o PID, mostrando que o resultado é praticamente igual (conclusão do item 27).
 3. **Tecla `2`**: saturação no máximo; apontar o limite desejado acima de 1.200, as zonas hachuradas e o aviso na admissão.
 4. **Tecla `A`**: o mesmo sem anti-windup; a acomodação passa a reprovar por windup.

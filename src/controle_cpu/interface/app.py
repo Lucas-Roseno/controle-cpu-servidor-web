@@ -34,7 +34,7 @@ if sys.platform.startswith("linux"):
 
 import matplotlib
 import numpy as np
-from matplotlib.collections import PolyCollection
+from matplotlib.collections import LineCollection, PolyCollection
 
 from ..model import ModelParameters
 from .cenarios import CENARIOS, CONTROLADORES, Cenario, Controlador
@@ -51,7 +51,8 @@ STATUS_STYLE = {
     AGUARDANDO: ("#f2f2f0", MUTED, "aguardando"),
 }
 N_REQ = 16          # círculos de requisições no fluxo
-N_BARRAS = 60       # barras do "gerenciador de tarefas" (1 por segundo)
+JANELA_CPU_S = 60.0  # janela do gráfico de CPU, como no Gerenciador de Tarefas
+TM_LINHA, TM_GRADE = "#117dbb", "#d9eaf4"   # cores do gráfico de CPU do Gerenciador de Tarefas
 TECLAS = "Espaço: pausa · R: reinicia · +/−: velocidade · C: PI/PID · A: anti-windup · 1/2/3: cenário"
 
 
@@ -195,33 +196,32 @@ class Interface:
         ax.add_patch(self.FancyArrowPatch((59, 26), (63.5, 26), arrowstyle="-|>", mutation_scale=16,
                                           color=INK_2, lw=1.6))
 
-        # CPU estilo gerenciador de tarefas.
+        # CPU no estilo do Gerenciador de Tarefas: últimos 60 s rolando da direita para a esquerda.
         ax.add_patch(self.FancyBboxPatch((64.5, 2), 35, 55, boxstyle="round,pad=0,rounding_size=1.2",
                                          fc=PANEL, ec=MUTED, lw=1.0))
-        ax.text(66, 52.5, "Uso da CPU", fontsize=10.5, weight="bold", color=INK)
-        self.txt_cpu = ax.text(98.5, 52.3, "", fontsize=17, weight="bold", color=BLUE, ha="right")
-        ax.text(66, 4.3, "■", color=BLUE, fontsize=10)
-        ax.text(68.2, 4.5, "carga", fontsize=8.5, color=INK_2)
-        ax.text(76, 4.3, "■", color=RED, fontsize=10)
-        ax.text(78.2, 4.5, "carga extra (perturbação)", fontsize=8.5, color=INK_2)
-        bx = self.fig.add_axes([0.225 + 0.455 * 0.685, 0.515 + 0.34 * 0.19, 0.455 * 0.29, 0.34 * 0.66])
-        bx.set_xlim(-0.5, N_BARRAS - 0.5)
+        ax.text(66, 52.3, "CPU", fontsize=13, weight="bold", color=INK)
+        self.txt_cpu = ax.text(98.5, 52.3, "", fontsize=17, weight="bold", color=TM_LINHA, ha="right")
+        ax.text(66, 46.8, "% de utilização", fontsize=8, color=INK_2)
+        ax.text(98.5, 46.8, "100%", fontsize=8, color=INK_2, ha="right")
+        ax.text(66, 4.3, "60 segundos", fontsize=8, color=INK_2)
+        ax.text(98.5, 4.3, "0", fontsize=8, color=INK_2, ha="right")
+        bx = self.fig.add_axes([0.225 + 0.455 * 0.66, 0.515 + 0.34 * 0.135, 0.455 * 0.325, 0.34 * 0.625])
+        bx.set_xlim(-JANELA_CPU_S, 0)
         bx.set_ylim(0, 100)
-        bx.set_facecolor("#f6f6f4")
         bx.set_xticks([])
-        bx.set_yticks([0, 25, 50, 75, 100])
-        bx.tick_params(labelsize=7, colors=INK_2, length=0)
-        for s in bx.spines.values():
-            s.set_color(GRID)
-        bx.grid(axis="y", color=GRID, lw=0.6)
-        # Duas coleções de polígonos (carga e carga extra): muito mais rápidas que 120 retângulos.
-        self.bar_base = PolyCollection([], facecolors=BLUE, edgecolors="none")
-        self.bar_extra = PolyCollection([], facecolors=RED, edgecolors="none")
-        bx.add_collection(self.bar_base)
-        bx.add_collection(self.bar_extra)
-        self.bar_ref = bx.axhline(c.referencia_pct, color=INK, ls="--", lw=1.1)
-        bx.text(0.5, c.referencia_pct + 2, f"ref {br(c.referencia_pct, 0)}%", fontsize=7.5, color=INK)
-        bx.text(N_BARRAS - 0.5, -6, "último minuto, 1 barra por segundo", fontsize=7, color=MUTED, ha="right")
+        bx.set_yticks([])
+        bx.set_facecolor("white")
+        for sp in bx.spines.values():
+            sp.set_color(TM_LINHA)
+            sp.set_linewidth(1.0)
+        for y in range(10, 100, 10):
+            bx.axhline(y, color=TM_GRADE, lw=0.8, zorder=0)
+        # Linhas verticais da grade andam com o tempo, como no gerenciador.
+        self.tm_grade = LineCollection([], colors=TM_GRADE, linewidths=0.8, zorder=0)
+        bx.add_collection(self.tm_grade)
+        self.tm_area = PolyCollection([], facecolors=TM_LINHA, alpha=0.13, edgecolors="none", zorder=1)
+        bx.add_collection(self.tm_area)
+        self.tm_linha, = bx.plot([], [], color=TM_LINHA, lw=1.3, zorder=2)
 
         # 4. Equação do controlador (imagem estática com os valores).
         ax = fig.add_axes([0.695, 0.505, 0.298, 0.435])
@@ -313,7 +313,7 @@ class Interface:
         # assinatura deles muda, o fundo inteiro é redesenhado uma vez.
         self.dinamicos = [
             self.txt_vars, self.txt_crono, self.crono, self.crono_tick, *self.req, self.gauge, self.mk_ls,
-            self.mk_des, self.txt_ls, self.txt_lef, self.txt_sat, self.adm_alerta, self.txt_cpu, self.bar_base, self.bar_extra, self.bar_ref,
+            self.mk_des, self.txt_ls, self.txt_lef, self.txt_sat, self.adm_alerta, self.txt_cpu, self.tm_grade, self.tm_area, self.tm_linha,
             self.ln_cpu, self.cur_cpu, self.ln_des, self.ln_ls, self.ln_lef, self.sc_sat, self.cur_l,
             *[row[2] for row in self.req_rows],
         ]
@@ -382,24 +382,15 @@ class Interface:
         self.txt_ls.set_text(f"▼ L_s = {br(e.limite_solicitado, 0)}")
         self.txt_lef.set_text(f"L_ef = {br(e.limite_efetivo, 0)}")
 
-        # CPU estilo gerenciador de tarefas (média de cada segundo).
-        self.txt_cpu.set_text(f"{br(e.cpu_pct, 1)}%")
-        por_seg = round(1.0 / sim.ts)
-        segundos = int(e.t) + 1
-        base, extras = [], []
-        for j in range(N_BARRAS):
-            sgd = segundos - N_BARRAS + j
-            if sgd < 0 or sgd * por_seg >= n:
-                continue
-            fatia = slice(sgd * por_seg, min(n, (sgd + 1) * por_seg))
-            total = float(np.mean(cpu[fatia]))
-            extra = float(np.mean(sim.d[fatia]))
-            x0, x1, meio = j - 0.425, j + 0.425, max(0.0, total - extra)
-            base.append([(x0, 0), (x0, meio), (x1, meio), (x1, 0)])
-            if extra > 0:
-                extras.append([(x0, meio), (x0, total), (x1, total), (x1, meio)])
-        self.bar_base.set_verts(base)
-        self.bar_extra.set_verts(extras)
+        # CPU no estilo do Gerenciador de Tarefas: eixo x = segundos atrás (de −60 a 0).
+        self.txt_cpu.set_text(f"{br(e.cpu_pct, 0)}%")
+        recente = t >= e.t - JANELA_CPU_S
+        x, y = t[recente] - e.t, cpu[recente]
+        self.tm_linha.set_data(x, y)
+        self.tm_area.set_verts([np.column_stack([np.r_[x[0], x, x[-1]], np.r_[0.0, y, 0.0]])] if x.size > 1 else [])
+        passo = JANELA_CPU_S / 10
+        marcas = np.arange(math.ceil((e.t - JANELA_CPU_S) / passo), math.floor(e.t / passo) + 1) * passo - e.t
+        self.tm_grade.set_segments([[(m, 0), (m, 100)] for m in marcas if -JANELA_CPU_S < m < 0])
 
         # Gráficos.
         self.ln_cpu.set_data(t, cpu)
