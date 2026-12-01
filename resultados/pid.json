@@ -1,0 +1,73 @@
+{
+  "controlador": "PID",
+  "responsavel": "Integrante 5",
+  "ganhos_texto": "Kp = 26 req/pp; Ki = 6,6 req/(pp·s); Kd = 2 req·s/pp; Tf = 0,5 s",
+  "estavel": true,
+  "polos_malha_fechada": [
+    [
+      -1.979593681842607,
+      0.0
+    ],
+    [
+      -0.31860568106317166,
+      0.3221674209061035
+    ],
+    [
+      -0.31860568106317166,
+      -0.3221674209061035
+    ],
+    [
+      -0.2165282893643823,
+      0.0
+    ]
+  ],
+  "margens": {
+    "ganho_db": "inf",
+    "fase_graus": 70.75193300738567,
+    "w_cruzamento_ganho_rad_s": 0.2619673069981918,
+    "w_cruzamento_fase_rad_s": null
+  },
+  "linear": {
+    "tempo_subida_s": 5.606554322533621,
+    "tempo_acomodacao_s": 8.694657924742202,
+    "sobressinal_pct": 0.2847787328055915,
+    "valor_final_pp": 25.0,
+    "erro_regime_pp": 0.0,
+    "erro_antes_perturbacao_pp": 0.0004481950985848471,
+    "pico_perturbacao_pp": 7.999561950701164,
+    "recuperacao_perturbacao_s": 7.447918945805078,
+    "erro_final_pp": -0.0001401505582379059,
+    "cpu_max_pct": 72.99956195070116,
+    "u_solicitado_max_req": 789.0690567741443,
+    "u_solicitado_min_req": 372.4966034235274,
+    "limite_solicitado_max_req": 1089.0690567741444,
+    "limite_solicitado_min_req": 672.4966034235274,
+    "limite_aplicado_max_req": 1089.0690567741444,
+    "limite_aplicado_min_req": 672.4966034235274,
+    "saturou": false,
+    "fracao_tempo_saturado": 0.0
+  },
+  "restrito": {
+    "tempo_subida_s": 5.526898503935374,
+    "tempo_acomodacao_s": 8.456388673407938,
+    "sobressinal_pct": 0.7754861358996266,
+    "valor_final_pp": 24.999938702360488,
+    "erro_regime_pp": 6.129763951179257e-05,
+    "erro_antes_perturbacao_pp": 6.129763951179257e-05,
+    "pico_perturbacao_pp": 7.999940704125592,
+    "recuperacao_perturbacao_s": 7.331648280783533,
+    "erro_final_pp": -1.7042437303160796e-05,
+    "cpu_max_pct": 72.99994070412559,
+    "u_solicitado_max_req": 792.7043850680301,
+    "u_solicitado_min_req": 371.3200093991886,
+    "limite_solicitado_max_req": 1092.7043850680302,
+    "limite_solicitado_min_req": 671.3200093991886,
+    "limite_aplicado_max_req": 1093.0,
+    "limite_aplicado_min_req": 671.0,
+    "saturou": false,
+    "fracao_tempo_saturado": 0.0
+  },
+  "restrito_descricao": "PID discreto, Ts = 0,1 s; derivada filtrada por Euler regressivo, integração condicional anti-windup; L_s saturado em [300, 1.200] e arredondado para inteiro.",
+  "responsavel_nome": "Arthur Santana",
+  "filtro_derivativo_s": 0.5
+}

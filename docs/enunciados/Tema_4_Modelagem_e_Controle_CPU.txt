@@ -1,0 +1,100 @@
+TEMA 4: Modelagem e Controle da Utilização de CPU em um Servidor Web
+Apresente um relatório técnico com os cálculos analíticos, diagramas de blocos, funções de transferência,
+critérios de estabilidade, Lugar Geométrico das Raízes (LGR), diagramas de Bode, respostas temporais, tabela
+comparativa e discussão dos resultados. Inclua os códigos de simulação desenvolvidos em MATLAB ou
+Python.
+Considere um servidor web que recebe requisições HTTP de usuários e executa operações computacionais
+para atendê-las. A utilização da CPU varia conforme a carga de trabalho e o número de requisições
+simultâneas admitidas. Para evitar sobrecarga e preservar a capacidade de resposta, o servidor dispõe de
+um mecanismo de controle que ajusta o limite de requisições concorrentes admitidas. O objetivo é manter
+a utilização média da CPU próxima de uma referência, mesmo diante de mudanças na demanda.
+Na condição nominal, a CPU opera com utilização média de 40% e o limite de concorrência está ajustado em
+300 requisições. O controlador atua sobre o incremento u(t) desse limite em relação ao valor nominal,
+medido em requisições. A variável de saída y(t) representa a variação da utilização média da CPU, em pontos
+percentuais, em relação aos 40% iniciais. A referência deverá mudar de 40% para 65%, equivalente a uma
+variação desejada de 25 pontos percentuais.
+Para fins didáticos, admita que a dinâmica incremental entre o limite de concorrência solicitado e a utilização
+média da CPU possa ser aproximada por duas etapas de primeira ordem em cascata: uma dinâmica de
+admissão/atualização do limite, com constante de tempo de 2 s, e uma dinâmica de resposta da carga
+computacional, com constante de tempo de 3 s. O ganho estático incremental equivalente é de 0,04 ponto
+percentual por requisição. Esses valores são HIPOTÉTICOS e não correspondem a medições publicadas de
+um servidor específico; em uma aplicação real, deverão ser obtidos por identificação experimental.
+O limite total de requisições concorrentes admitidas poderá variar de 300 a 1.200. Portanto, o incremento
+de controle estará limitado a 0 ≤ u(t) ≤ 900 requisições. Considere o ajuste contínuo do limite apenas como
+aproximação de projeto; na implementação real, esse parâmetro assume valores inteiros. Admita medição
+ideal da utilização média da CPU, sem atrasos adicionais ou ruídos, para a análise inicial.
+Durante a operação, a carga computacional por requisição aumenta, o que produz uma perturbação aditiva
+equivalente de +8 pontos percentuais na utilização da CPU a partir de t = 45 s. A perturbação permanece até
+o final da simulação, em t = 90 s. Considere condições iniciais nulas para as variáveis incrementais e a
+operação em torno do ponto nominal, sem saturação de CPU no modelo linear. O modelo de duas etapas é
+uma aproximação local; não se deve extrapolá-lo automaticamente para qualquer perfil de requisições ou
+regime de sobrecarga.
+A aplicação de controle por realimentação em sistemas computacionais é fundamentada na literatura de
+controle de desempenho de servidores e gerenciamento de recursos. A estrutura dinâmica e os parâmetros
+específicos deste exercício, entretanto, foram definidos para análise didática, não extraídos de um artigo
+experimental.
+1. Elabore o diagrama de blocos do servidor web, identificando o limite de requisições concorrentes, a
+dinâmica de admissão, a utilização média da CPU, o sensor, a referência e a perturbação externa.
+2. Defina as variáveis incrementais de entrada e saída e explique por que o modelo é construído em torno
+do ponto nominal de 300 requisições e 40% de utilização da CPU.ComentárioDestaque
+3. Escreva as equações diferenciais de primeira ordem que representam a dinâmica de admissão e a resposta
+da utilização da CPU. Defina uma variável de estado intermediária e indique as unidades de cada
+grandeza.
+4. Combine as equações e deduza a equação diferencial de segunda ordem que relaciona o incremento do
+limite de concorrência à variação da utilização da CPU, sem perturbação.
+5. Obtenha a função de transferência G(s) = Y(s)/U(s), identifique polos e zeros, determine a frequência
+natural não amortecida e o fator de amortecimento. Classifique a resposta ao degrau de entrada.
+6. Determine a função de transferência em malha fechada e a equação característica para realimentação
+unitária negativa e controlador proporcional de ganho K, com unidades coerentes.
+7. Aplique o critério de Routh-Hurwitz para determinar a faixa de valores de K que garante estabilidade
+assintótica em malha fechada.
+8. Investigue se existe algum valor de K que proporcione resposta não oscilatória e assintoticamente estável.
+9. Analise a influência de K sobre a localização dos polos, a frequência natural, o amortecimento e a
+velocidade de resposta.
+10. Explique as limitações do controlador proporcional quanto ao erro em regime permanente e à rejeição
+de alterações sustentadas na carga computacional.
+11. Trace o LGR da planta com realimentação unitária negativa e controlador proporcional.
+12. Identifique os polos de malha aberta, os ramos do LGR e a trajetória dos polos de malha fechada em
+função de K.
+13. Selecione pelo menos três valores positivos de K e determine os polos correspondentes em malha
+fechada.
+14. Relacione a posição dos polos à estabilidade, ao amortecimento e à rapidez de resposta da utilização da
+CPU.
+15. Analise se o ajuste exclusivo do ganho proporcional permite atender simultaneamente aos requisitos de
+estabilidade, precisão e desempenho.
+16. Projete controladores P, PI, PD e PID para alterar a utilização média da CPU de 40% para 65%, respeitando
+os requisitos de desempenho a seguir.
+a. Tempo de subida (10% a 90%): ≤ 8 s.
+b. Tempo de acomodação (faixa de 2%): ≤ 18 s.
+c. Sobressinal máximo da variação de utilização: ≤ 10%.
+d. Erro em regime permanente para a referência: ≤ 1 ponto percentual.
+e. Margem de fase: preferencialmente ≥ 45°.
+f. Limite de concorrência: de 300 a 1.200 requisições.
+17. Determine a função de transferência de cada controlador e a função de transferência correspondente
+em malha fechada.
+18. Estabeleça os ganhos e justifique matematicamente os valores ou os critérios de sintonia adotados.
+19. Trace o LGR de cada sistema compensado e identifique os polos de malha fechada.
+20. Obtenha a resposta ao degrau de referência de 25 pontos percentuais e determine os indicadores de
+desempenho transitório. Apresente os resultados também na escala absoluta de utilização da CPU (%).
+21. Construa os diagramas de Bode da função de transferência de malha aberta compensada e determine as
+margens de ganho e de fase, quando definidas.
+22. Avalie o limite de concorrência solicitado durante a manobra, verifique sua compatibilidade com a faixa
+de 300 a 1.200 requisições e analise os efeitos da saturação e do arredondamento para valores inteiros.
+23. Investigue a rejeição da perturbação equivalente de +8 pontos percentuais na utilização da CPU, aplicada
+a partir de t = 45 s. Considere a perturbação aditiva na saída da planta e explicite essa escolha no
+diagrama de blocos.
+24. Caso algum controlador não permita atender aos requisitos de estabilidade ou desempenho, demonstre
+a limitação matematicamente e apresente evidências nas simulações.
+Orientação: Para os controladores PD e PID, utilize relações entre polos desejados e requisitos transitórios.
+Para o PID, considere a alocação de polos de terceira ordem. Avalie saturação, windup integral e filtragem
+da ação derivativa. Diferencie os resultados do modelo linear sem saturação daqueles obtidos com restrições
+de atuação. Para configurações instáveis, indique quais métricas não são aplicáveis.
+25. Organize os resultados em tabela com ganhos, estabilidade, tempo de subida, tempo de acomodação,
+sobressinal, erro em regime permanente, margens de ganho e de fase e limite máximo de concorrência
+solicitado.
+26. Compare as respostas temporais dos controladores em um mesmo gráfico, com identificação das curvas
+e da referência de 65%. Analise também as diferenças de comportamento diante da perturbação.
+27. Identifique quais controladores atendem aos requisitos e quais apresentam limitações de estabilidade,
+precisão ou esforço de controle. Determine qual oferece o melhor compromisso entre desempenho,
+rejeição de perturbações e viabilidade de implementação, com base nos resultados analíticos e
+computacionais.

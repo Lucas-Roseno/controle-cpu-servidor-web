@@ -1,6 +1,10 @@
 # Controle da utilização de CPU em servidor web
 
-Projeto didático do Tema 4 de **TEMAS_PROJETO.pdf**. A versão atual reúne a modelagem da planta (itens 1–5), a análise proporcional e os controladores P, PI e PD. O PID e a conclusão comparativa ainda estão pendentes. Os parâmetros são hipotéticos e não representam medições de um servidor real.
+Projeto didático do [Tema 4 de Teoria de Controle](docs/enunciados/Tema_4_Modelagem_e_Controle_CPU.txt), complementado pelo [trabalho de Laboratório](docs/enunciados/LTC_Trabalho_Grafico.pdf). A parte teórica reúne a modelagem, a análise proporcional, os controladores P, PI, PD e PID, a comparação e a conclusão. O [relatório teórico em PDF](docs/relatorio_teoria.pdf) e sua [fonte editável](docs/relatorio_teoria.md) estão disponíveis. Os parâmetros são hipotéticos e não representam medições de um servidor real.
+
+## Enunciados e critérios de entrega
+
+Este repositório atende aos trabalhos complementares de **Teoria de Controle** e **Laboratório de Teoria de Controle**. Consulte o [roteiro dos requisitos](docs/requisitos_trabalhos.md) antes de desenvolver ou revisar qualquer parte. Os enunciados originais estão preservados em [`docs/enunciados/`](docs/enunciados/): o [Tema 4 teórico](docs/enunciados/Tema_4_Modelagem_e_Controle_CPU.txt) e o [trabalho gráfico de laboratório](docs/enunciados/LTC_Trabalho_Grafico.pdf). O laboratório exige uma interface animada conectada à simulação, com gráficos, saturação e avaliação de desempenho; o design estático existente é somente a primeira entrega.
 
 ## Objetivo
 
@@ -48,8 +52,18 @@ O contrato para integração dos controladores está em [docs/integracao.md](doc
 - `docs/controladores/`: projeto matemático e resultados de cada controlador entregue.
 - `resultados/` e `docs/tabela_comparativa.md`: resultados numéricos e tabela dos itens disponíveis.
 - `src/controle_cpu/graficos_comparativos.py`: gráficos comparativos dos controladores disponíveis.
+- `docs/conclusao_teoria.md`: comparação justificada dos itens 25–27.
+- `docs/relatorio_teoria.md` e `.pdf`: relatório consolidado da disciplina teórica.
 
-O relatório final e o PID ainda precisam ser integrados pelo grupo. A tabela e os gráficos comparativos serão completados quando o PID chegar.
+Para reproduzir os resultados teóricos de PID, tabela e gráficos dos quatro controladores:
+
+```bash
+PYTHONPATH=src python3 -m controle_cpu.controllers.pid_analise
+PYTHONPATH=src python3 -m controle_cpu.comparacao
+PYTHONPATH=src python3 -m controle_cpu.graficos_comparativos --figures figures/comparacao_teoria
+```
+
+Responsabilidades do grupo: Lucas (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela), Luís Fernando (PD e gráficos) e Arthur Santana (PID e conclusão atribuídos). A seção PID e a conclusão foram completadas nesta entrega a pedido de Lucas. A interface animada do laboratório é uma entrega separada.
 
 ## Boas práticas de Git para o grupo
 

@@ -13,10 +13,9 @@ Sobrepõe as respostas dos controladores adotados no mesmo cenário (referência
 
 Quais controladores entram
 --------------------------
-- PI e PD: já existem no repositório.
-- P e PID: entram sozinhos quando o módulo ``controle_cpu.controllers.p`` / ``.pid``
-  expuser ``simular_adotado(t, p) -> (linear, restrito)``, ambos ``ClosedLoopResult`` de
-  ``malha_fechada`` (veja ``pd.simular_adotado``). Sem isso, aparecem como pendentes.
+- P, PI, PD e PID expõem ``simular_adotado(t, p) -> (linear, restrito)``, ambos
+  ``ClosedLoopResult`` de ``malha_fechada``. Se um módulo estiver ausente em
+  outra revisão, ele aparece como pendente.
 """
 
 from __future__ import annotations
