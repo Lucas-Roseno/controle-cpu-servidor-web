@@ -4,7 +4,7 @@ Projeto didático do [Tema 4 de Teoria de Controle](docs/enunciados/Tema_4_Model
 
 ## Enunciados e critérios de entrega
 
-Este repositório atende aos trabalhos complementares de **Teoria de Controle** e **Laboratório de Teoria de Controle**. Consulte o [roteiro dos requisitos](docs/requisitos_trabalhos.md) antes de desenvolver ou revisar qualquer parte. Os enunciados originais estão preservados em [`docs/enunciados/`](docs/enunciados/): o [Tema 4 teórico](docs/enunciados/Tema_4_Modelagem_e_Controle_CPU.txt) e o [trabalho gráfico de laboratório](docs/enunciados/LTC_Trabalho_Grafico.pdf). O laboratório exige uma interface animada conectada à simulação, com gráficos, saturação e avaliação de desempenho; o design estático existente é somente a primeira entrega.
+Este repositório atende aos trabalhos complementares de **Teoria de Controle** e **Laboratório de Teoria de Controle**. Consulte o [roteiro dos requisitos](docs/requisitos_trabalhos.md) antes de desenvolver ou revisar qualquer parte. Os enunciados originais estão preservados em [`docs/enunciados/`](docs/enunciados/): o [Tema 4 teórico](docs/enunciados/Tema_4_Modelagem_e_Controle_CPU.txt) e o [trabalho gráfico de laboratório](docs/enunciados/LTC_Trabalho_Grafico.pdf). O laboratório exige uma interface animada conectada à simulação, com gráficos, saturação e avaliação de desempenho: o [design congelado](docs/interface/design_congelado.md) foi a primeira entrega e o [simulador gráfico](docs/interface/simulador.md) é a entrega final.
 
 ## Objetivo
 
@@ -23,6 +23,17 @@ python3 -m venv .venv
 A demonstração gera `figures/resposta_planta_aberta.png`. Ela usa um comando aberto de 625 requisições incrementais, equivalente a limite solicitado de 925, e soma a perturbação de +8 pontos percentuais na saída a partir de 45 s. Por ser malha aberta, a figura **não** demonstra rejeição da perturbação.
 
 Os cálculos e as unidades estão em [docs/modelagem.md](docs/modelagem.md). O [diagrama SVG horizontal](figures/diagrama_blocos.svg) pode ser inserido no relatório; a [versão PNG](figures/diagrama_blocos.png) serve para prévia e compartilhamento. O desenho tradicional, com somadores circulares e realimentação, é gerado por `scripts/render_diagrama.py`. A [versão Mermaid](docs/diagrama_blocos.mmd) documenta a mesma topologia em texto.
+
+## Simulador gráfico (Laboratório)
+
+```bash
+.venv/bin/python -m pip install -e '.[interface]'   # só se o Python não tiver tkinter (Linux)
+.venv/bin/python -m controle_cpu.interface          # PI no cenário nominal
+```
+
+Teclas: espaço pausa · `R` reinicia · `+`/`−` velocidade · `C` PI/PID · `A` anti-windup · `1`/`2`/`3` cenário. Detalhes, cenários de saturação e roteiro da apresentação em [docs/interface/simulador.md](docs/interface/simulador.md).
+
+![Simulador gráfico](figures/interface/simulador_nominal_pi.png)
 
 ## Interface comum para os colegas
 
@@ -48,12 +59,13 @@ O contrato para integração dos controladores está em [docs/integracao.md](doc
 - `src/controle_cpu/model.py`: parâmetros, função de transferência e simulação aberta.
 - `src/controle_cpu/demo.py`: figura de referência da planta.
 - `docs/integracao.md`: cenário e convenções compartilhados.
-- `src/controle_cpu/controllers/`: implementações e análises de P, PI e PD.
+- `src/controle_cpu/controllers/`: implementações e análises de P, PI, PD e PID.
 - `docs/controladores/`: projeto matemático e resultados de cada controlador entregue.
 - `resultados/` e `docs/tabela_comparativa.md`: resultados numéricos e tabela dos itens disponíveis.
 - `src/controle_cpu/graficos_comparativos.py`: gráficos comparativos dos controladores disponíveis.
 - `docs/conclusao_teoria.md`: comparação justificada dos itens 25–27.
 - `docs/relatorio_teoria.md` e `.pdf`: relatório consolidado da disciplina teórica.
+- `src/controle_cpu/interface/` e `docs/interface/simulador.md`: simulador gráfico animado do Laboratório.
 
 Para reproduzir os resultados teóricos de PID, tabela e gráficos dos quatro controladores:
 
@@ -63,7 +75,7 @@ PYTHONPATH=src python3 -m controle_cpu.comparacao
 PYTHONPATH=src python3 -m controle_cpu.graficos_comparativos
 ```
 
-Responsabilidades do grupo: Lucas (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela), Luís Fernando (PD e gráficos) e Arthur Santana (PID e conclusão atribuídos). A seção PID e a conclusão foram completadas nesta entrega a pedido de Lucas. A interface animada do laboratório é uma entrega separada.
+Responsabilidades do grupo: Lucas (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela), Luís Fernando (PD e gráficos) e Arthur Santana (PID e conclusão atribuídos). A seção PID e a conclusão foram completadas nesta entrega a pedido de Lucas. A interface animada do laboratório está em `src/controle_cpu/interface/`.
 
 ## Boas práticas de Git para o grupo
 

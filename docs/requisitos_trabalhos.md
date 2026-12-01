@@ -38,7 +38,7 @@ O PDF especifica uma interface gráfica que complementa o mesmo tema. Os itens a
 ### Entregas do laboratório
 
 - **Design congelado (10 pontos; data indicada: 24/11/2026):** imagem fixa, sem animação nem ligação com o backend, posicionando variáveis, gráficos, equação, sistema e perturbação. O planejamento existente está em [design_congelado.md](interface/design_congelado.md).
-- **Simulação final (20 pontos; data indicada: 01/12/2026):** apresentar em aula o simulador funcional e demonstrar os itens acima, inclusive a atuação da saturação; apresentação de 10 minutos.
+- **Simulação final (20 pontos; data indicada: 01/12/2026):** apresentar em aula o simulador funcional e demonstrar os itens acima, inclusive a atuação da saturação; apresentação de 10 minutos. Implementação e roteiro: [simulador.md](interface/simulador.md).
 
 O PDF pede verificação da recuperação da perturbação, mas **não fixa um tempo limite numérico** para ela. Qualquer meta adotada pelo grupo deve ser identificada como decisão do projeto, não como exigência explícita do professor.
 

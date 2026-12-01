@@ -12,9 +12,12 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+# Janela da interface: no Windows e no macOS o tkinter do Python já basta; no Linux sem tkinter, use o Qt.
+interface = ["PyQt6>=6.5"]
 
 [project.scripts]
 controle-cpu-base = "controle_cpu.demo:main"
+controle-cpu-interface = "controle_cpu.interface.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
