@@ -17,7 +17,7 @@ L_s máx é o limite **solicitado** pelo controlador (300 + u), que pode exceder
 
 | Controlador | Ganhos | Estável? | tr (s) | ts (s) | Mp (%) | Erro regime (pp) | MG | MF | L_s máx (req.) | Pico após 45 s (pp) | Recuperação (s) | Erro em 90 s (pp) | Atende a–f? |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **P** | pendente (Integrante 2) | — | — | — | — | — | — | — | — | — | — | — | — |
+| **P** | Kp = 20 req/pp | sim | 4,25 | 10,27 | 2,52 | 13,889 | ∞ | ∞° | 800 | −9,53 | não retorna | 9,444 | **não** |
 | **PI** | Kp = 22 req/pp; Ki = 6,6 req/(pp·s) (Ti = 3,33 s) | sim | 5,66 | 14,41 | 3,30 | 0,000 | ∞ | 66,7° | 1069 | 8,00 | 7,53 | 0,000 | sim |
 | **PD** | Kp = 12 req/pp; Td = 1,5 s; N = 1 (Tf = 1,5 s) | sim | 3,68 | 5,71 | 0,92 | 16,892 | ∞ | ∞° | 900 | −11,51 | não retorna | 11,486 | **não** |
 | **PID** | pendente (Integrante 5) | — | — | — | — | — | — | — | — | — | — | — | — |
@@ -29,16 +29,18 @@ modelo linear contínuo, pois a margem não se define para o sistema saturado.
 
 | Controlador | Ganhos | Estável? | tr (s) | ts (s) | Mp (%) | Erro regime (pp) | MG | MF | L_s máx (req.) | Pico após 45 s (pp) | Recuperação (s) | Erro em 90 s (pp) | Atende a–f? |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **P** | pendente (Integrante 2) | — | — | — | — | — | — | — | — | — | — | — | — |
+| **P** | Kp = 20 req/pp | sim | 4,21 | 10,29 | 2,62 | 13,880 | ∞ | ∞° | 800 | −9,54 | não retorna | 9,440 | **não** |
 | **PI** | Kp = 22 req/pp; Ki = 6,6 req/(pp·s) (Ti = 3,33 s) | sim | 5,60 | 14,90 | 3,92 | 0,000 | ∞ | 66,7° | 1074 | 8,00 | 7,46 | 0,000 | sim |
 | **PD** | Kp = 12 req/pp; Td = 1,5 s; N = 1 (Tf = 1,5 s) | sim | 3,66 | 5,65 | 1,03 | 16,880 | ∞ | ∞° | 881 | −11,52 | não retorna | 11,480 | **não** |
 | **PID** | pendente (Integrante 5) | — | — | — | — | — | — | — | — | — | — | — | — |
 
+- **P**: P discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MG = ∞.
 - **PI**: PI discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para inteiro; integração condicional (anti-windup)
 - **PD**: PD discreto com Ts = 0,1 s e derivada filtrada (Euler regressivo); L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MF = ∞: |L(jω)| < 1 em toda frequência (sem cruzamento de 0 dB)
 
 ## Polos de malha fechada
 
+- **P**: −0,417 ± j0,356 s⁻¹
 - **PI**: −0,279 ± j0,286; −0,276 s⁻¹
 - **PD**: −0,583 ± j0,391; −0,333 s⁻¹
 
