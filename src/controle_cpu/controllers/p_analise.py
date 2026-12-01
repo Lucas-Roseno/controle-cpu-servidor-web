@@ -301,10 +301,11 @@ def figure_kp_influence(p: ModelParameters, t: np.ndarray, path: Path) -> None:
 def _candidate_row(label: str, g: PGains, p: ModelParameters, t: np.ndarray) -> list[str]:
     ev = evaluate_linear(g, p, t)
     s, m = ev["summary"], ev["margins"]
+    poles = np.where(np.abs(ev["poles"].imag) < 1e-6, ev["poles"].real, ev["poles"])
     ok = meets(s, m.phase_margin_deg if m else None)
     failed = ", ".join(k[0] for k, v in ok.items() if not v)
-    return [label, br(g.kp, 2 if g.kp < 10 else 0),
-            br_poles(ev["poles"]), br(natural_frequency(g.kp, p), 3), br(damping_ratio(g.kp, p), 3),
+    return [label, br(g.kp, 2 if g.kp < 10 or not g.kp.is_integer() else 0),
+            br_poles(poles), br(natural_frequency(g.kp, p), 3), br(damping_ratio(g.kp, p), 3),
             br(s["erro_regime_pp"]), br(s["tempo_subida_s"]), br(s["tempo_acomodacao_s"]),
             br(s["sobressinal_pct"]),
             f"{br(s['limite_solicitado_max_req'], 0)} / {br(s['limite_solicitado_min_req'], 0)}",
@@ -320,7 +321,7 @@ def build_report(p: ModelParameters, t: np.ndarray, out_doc: Path, out_json: Pat
 
     # Candidatos canônicos + alguns intermediários úteis na redação do item 24.
     candidates = [
-        ("Kp = 0,5 (subamortecido crítico, lento)", PGains(0.5)),
+        ("Kp = 0,5 (sobreamortecido, lento)", PGains(0.5)),
         (f"Kp = {br(kp_crit, 3)} (ζ = 1, não oscilatório)", PGains(kp_crit)),
         ("Kp = 5", PGains(5.0)),
         ("**Adotado** Kp = 20", g),

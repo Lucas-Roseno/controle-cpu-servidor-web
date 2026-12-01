@@ -224,10 +224,10 @@ Qualquer período de atualização testado atende aos requisitos a, b, c. Recome
 Z(s)/D(s) = S(s) = (6s² + 5s + 1)/(6s² + 5s + 1,8)
 ```
 
-- **S(∞) = 1**: no instante `t = 45 s`, a CPU salta para **73%** (desvio de 8 pp), igual a qualquer outro controlador causal com a mesma planta estritamente própria.
-- **S(0) = 1/(1 + k·Kp) = 1/1,8 = 0,556**: em regime após a perturbação, a CPU estabiliza em `40 + (25 + 8·0,556 − 0) = 55,56 %`. Isto é, dos 8 pp de perturbação sobram **4,44 pp** de erro permanente, somados aos 13,89 pp de erro de referência.
+- **S(∞) = 1**: no instante `t = 45 s`, a perturbação eleva a CPU em **8 pp**, de cerca de **51,11% para 59,11%**. A planta estritamente própria não reage instantaneamente para compensar esse salto.
+- **S(0) = 1/(1 + k·Kp) = 1/1,8 = 0,556**: em regime após a perturbação, a CPU estabiliza em `40 + 25·(0,8/1,8) + 8·(1/1,8) = 55,56%`. Dos 8 pp injetados, permanecem **4,44 pp** e a realimentação rejeita **3,56 pp**. O erro em relação à referência cai de 13,89 pp para 9,44 pp porque a perturbação é positiva, mas a CPU continua abaixo de 65%.
 - O P adotado **não retorna** à faixa 65 ± 0,5%. O tempo de recuperação não é definido (o sinal termina fora da faixa). Essa também é uma manifestação do item 10.
-- Em malha aberta, com `u = 625` fixo, a CPU permaneceria em 73% após a perturbação. O P reduz esse desvio para 55,56%, uma atenuação de `(73 − 55,56)/8 ≈ 2,18` pp absorvidos por 8 pp injetados (fator `k·Kp/(1 + k·Kp) = 0,444`).
+- Para comparar somente a rejeição da perturbação, mantenha em malha aberta o comando que sustentava **51,11%** antes de 45 s (`u ≈ 277,78`). Sem realimentação, a CPU terminaria em **59,11%**; com o P, termina em **55,56%**. A diferença é **3,56 pp**, ou **44,4%** dos 8 pp injetados. O cenário de malha aberta com `u = 625` tem outro ponto de partida (65%) e termina em 73%.
 
 ![Perturbação](../../figures/p/perturbacao_p.png)
 
@@ -235,9 +235,9 @@ Z(s)/D(s) = S(s) = (6s² + 5s + 1)/(6s² + 5s + 1,8)
 
 As limitações se condensam em dois lemas analíticos e um teorema de incompatibilidade.
 
-**Lema 1 (sobressinal).** `Mp ≤ 10%` ⇔ `ζ(Kp) ≥ 0,591` ⇔ `Kp ≤ 49,58 req/pp`.
+**Lema 1 (sobressinal).** `Mp ≤ 10%` ⇔ `ζ(Kp) ≥ 0,591155…` ⇔ `Kp ≤ 49,52 req/pp` (aproximadamente).
 
-*Demonstração.* `ζ(Kp) = 5/[12·√((1 + 0,04Kp)/6)]`. É função decrescente de `Kp` para `Kp > 1,0417`. Resolvendo `ζ(Kp) = 0,591`: `(1 + 0,04Kp)/6 = (5/(12·0,591))² = 0,4969` ⇒ `Kp = (6·0,4969 − 1)/0,04 ≈ 49,58`. Logo `Mp ≤ 10%` ⇒ `Kp ≤ 49,58`. ∎
+*Demonstração.* Para o sistema de segunda ordem sem zeros, `Mp = 100·exp[−πζ/√(1−ζ²)]` quando `0 < ζ < 1`. O limite de 10% dá `ζ = −ln(0,1)/√[π² + ln²(0,1)] ≈ 0,591155`. Como `ζ(Kp) = 5/[12·√((1 + 0,04Kp)/6)]` decresce com `Kp`, resolver essa igualdade dá `Kp ≈ 49,5188`. Assim, `Mp ≤ 10%` exige `Kp ≤ 49,52` (arredondado). ∎
 
 **Lema 2 (erro em regime).** `|e∞| ≤ 1 pp` ⇔ `Kp ≥ 600 req/pp`.
 
@@ -245,7 +245,7 @@ As limitações se condensam em dois lemas analíticos e um teorema de incompati
 
 **Teorema de incompatibilidade (itens 15, 24).** Não existe `Kp > 0` que satisfaça simultaneamente os requisitos c e d do item 16.
 
-*Demonstração.* Pelo Lema 1, c ⇒ `Kp ≤ 49,58`. Pelo Lema 2, d ⇒ `Kp ≥ 600`. Como `49,58 < 600`, a intersecção é vazia. ∎
+*Demonstração.* Pelo Lema 1, c ⇒ `Kp ≤ 49,52` aproximadamente. Pelo Lema 2, d ⇒ `Kp ≥ 600`. Como `49,52 < 600`, a intersecção é vazia. ∎
 
 Métricas não aplicáveis ou que não restringem:
 

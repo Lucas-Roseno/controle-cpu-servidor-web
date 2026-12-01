@@ -159,8 +159,8 @@ class DiscreteP:
 
 
 # Sintonia adotada. Critério (detalhado em docs/controladores/p.md):
-#  1. Kp = 20 é o maior valor que mantém Mp ≤ 10% com folga, porque o limite
-#     exato para esse requisito é Kp ≤ 49,58 (ζ ≥ 0,591);
+#  1. Kp = 20 mantém Mp ≤ 10% com folga; o limite aproximado desse requisito
+#     é Kp ≤ 49,52 (ζ ≥ 0,591155);
 #  2. com Kp = 20, o comando linear u(0⁺) = 500 (L_s = 800) fica dentro de
 #     [300, 1.200], e não há saturação no cenário completo;
 #  3. o erro de regime resultante é 25/(1 + 0,04·20) = 13,89 pp, o que viola

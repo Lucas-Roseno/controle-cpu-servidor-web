@@ -1,10 +1,10 @@
 # Controle da utilização de CPU em servidor web
 
-Projeto didático do Tema 4 de **TEMAS_PROJETO.pdf**. Esta versão implementa a responsabilidade do **Integrante 1**: itens 1–5, diagrama de blocos, modelo incremental, planta em Python e documentação para o grupo. Não representa medições de um servidor real.
+Projeto didático do Tema 4 de **TEMAS_PROJETO.pdf**. A versão atual reúne a modelagem da planta (itens 1–5), a análise proporcional e os controladores P, PI e PD. O PID e a conclusão comparativa ainda estão pendentes. Os parâmetros são hipotéticos e não representam medições de um servidor real.
 
 ## Objetivo
 
-Modelar a variação da CPU em torno de 40% de utilização e limite nominal de 300 requisições concorrentes. A referência do estudo é 65%. O controlador, a ser implementado nas próximas partes do projeto, ajustará o incremento solicitado do limite de concorrência. A planta tem duas etapas de primeira ordem com constantes de tempo 2 s e 3 s e ganho estático de 0,04 ponto percentual por requisição.
+Modelar a variação da CPU em torno de 40% de utilização e limite nominal de 300 requisições concorrentes. A referência do estudo é 65%. Os controladores ajustam o incremento solicitado do limite de concorrência. A planta tem duas etapas de primeira ordem com constantes de tempo 2 s e 3 s e ganho estático de 0,04 ponto percentual por requisição.
 
 ## Início rápido
 
@@ -44,8 +44,12 @@ O contrato para integração dos controladores está em [docs/integracao.md](doc
 - `src/controle_cpu/model.py`: parâmetros, função de transferência e simulação aberta.
 - `src/controle_cpu/demo.py`: figura de referência da planta.
 - `docs/integracao.md`: cenário e convenções compartilhados.
+- `src/controle_cpu/controllers/`: implementações e análises de P, PI e PD.
+- `docs/controladores/`: projeto matemático e resultados de cada controlador entregue.
+- `resultados/` e `docs/tabela_comparativa.md`: resultados numéricos e tabela dos itens disponíveis.
+- `src/controle_cpu/graficos_comparativos.py`: gráficos comparativos dos controladores disponíveis.
 
-O relatório final, os controladores P/PI/PD/PID, LGR, Bode e a comparação serão integrados pelo grupo em etapas posteriores.
+O relatório final e o PID ainda precisam ser integrados pelo grupo. A tabela e os gráficos comparativos serão completados quando o PID chegar.
 
 ## Boas práticas de Git para o grupo
 
