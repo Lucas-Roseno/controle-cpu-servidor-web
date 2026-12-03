@@ -1,6 +1,6 @@
 # Comparação e conclusão — itens 25 a 27
 
-**Grupo:** Lucas (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela), Luís Fernando (PD e gráficos) e Arthur Santana (PID e conclusão, responsabilidade originalmente atribuída). Os parâmetros da planta são hipotéticos; não há medição de servidor real.
+**Grupo:** Lucas Roseno (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela), Luiz Fernando (PD e gráficos) e Arthur Santana (PID e conclusão, responsabilidade originalmente atribuída). Os parâmetros da planta são hipotéticos; não há medição de servidor real.
 
 ## 25. Comparação numérica
 
