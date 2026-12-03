@@ -27,7 +27,7 @@ As figuras [resposta e limite](../figures/comparacao/resposta_comparacao.png), [
 
 1. **Atende a todos os requisitos** com folga: acomodação de 8,55 s (meta 18 s), sobressinal de 1,47% (meta 10%), erro nulo, MF de 69,6° e limite máximo de 1.076 requisições (124 abaixo do teto).
 2. **A derivada não traz ganho relevante nesta planta**, e isso está demonstrado na [seção do PID](controladores/pid.md):
-   - Com `0 ≤ u ≤ 900`, nenhum controlador acomoda antes de 5,85 s (Teorema 1). O equilíbrio em 65% já consome 625 das 900 requisições disponíveis.
+   - Com `0 ≤ u ≤ 900`, nenhum controlador acomoda em 65% (faixa de 2%) antes de 5,85 s (Teorema 1). O equilíbrio em 65% já consome 625 das 900 requisições disponíveis.
    - O salto do comando limita o ganho de alta frequência a `C(∞) ≤ 36 req/pp`, e com isso o avanço de fase da derivada fica abaixo de 10° (Proposição 2).
    - Polos mais rápidos que os adotados levam o limite solicitado acima de 1.200 e, com saturação, não melhoram a acomodação.
 3. **O PID adotado fica praticamente empatado com o PI**: ganha 0,35 s na acomodação e 0,41 s na recuperação, mas tem sobressinal um pouco maior (1,85% contra 1,47%), 70 requisições a menos de folga de atuação, cerca de 40% mais ruído no comando (com ruído hipotético de 0,2 pp) e dois parâmetros a mais (`Kd` e `Tf`). A robustez a ±20% nos parâmetros é equivalente.

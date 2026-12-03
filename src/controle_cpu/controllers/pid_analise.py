@@ -493,7 +493,7 @@ Efeito isolado do limite inteiro: desvio máximo de `{br(rounding_effect, 3)} pp
 Com `0 ≤ u ≤ 900`, a resposta impulsiva não negativa de `G` dá `y(t) ≤ 36[1 + 2e^(−t/2) − 3e^(−t/3)]` pp.
 A CPU só pode atingir 10%, 90% e 98% da variação de 25 pp a partir de
 `t = {br(actuator_time_bound(0.1, p))} s`, `{br(actuator_time_bound(0.9, p))} s` e `{br(actuator_time_bound(0.98, p))} s`.
-Logo, nenhum controlador causal obtém acomodação de 2% abaixo de `{br(actuator_time_bound(0.98, p))} s`.
+Logo, nenhum controlador causal leva a CPU à faixa de 2% em torno de 65% antes de `{br(actuator_time_bound(0.98, p))} s`.
 
 ## Varredura: polos ideais mais rápidos (ζ = 0,75, p₃ = σ, polo do filtro em (8/3)σ)
 

@@ -41,6 +41,19 @@ def render(out_dir: Path) -> None:
         offset = -.205 if other_side == "bottom" else .205
         ax.text(x, yy+offset, other_sign, ha="center", va="center", fontsize=15, color=black)
 
+    def name(x, yy, label, ha="center"):
+        """Nome do elemento, como pede o item 1 do enunciado."""
+        ax.text(x, yy, label, ha=ha, va="center", fontsize=15, weight="bold", color=black)
+
+    name(.18, y + .72, "Referência", ha="left")
+    name(3.625, y + .64, "Controlador")
+    name(6.15, y + .64, "Admissão")
+    name(9.275, y + .64, "Resposta da CPU")
+    name(11.84, 4.78, "Perturbação externa", ha="left")
+    name(14.2, y + .72, "Utilização média da CPU")
+    name(6.4, 1.66, "Sensor ideal")
+    name(4.75, 4.62, "Limite de requisições concorrentes")
+
     ax.text(0.18, y + .26, r"$r(s)=25/s$", fontsize=16, color=black)
     line(.18, y, 1.49, y, arrow=True)
     summing(1.85, y, "+", "−", "bottom")
@@ -71,7 +84,7 @@ def render(out_dir: Path) -> None:
     line(5.7, 1.05, 1.85, 1.05)
     line(1.85, 1.05, 1.85, 2.64, arrow=True)
 
-    ax.text(4.55, 4.15, r"$L_{sol}=300+u,\quad 300\leq L_{sol}\leq1200$",
+    ax.text(4.75, 4.20, r"$L_{sol}=300+u,\quad 300\leq L_{sol}\leq1200$",
             ha="center", fontsize=14, color=black)
     ax.text(7.65, 2.18, r"$L_{ef}=300+x$", ha="center", fontsize=13, color=black)
     ax.text(8.0, .18,

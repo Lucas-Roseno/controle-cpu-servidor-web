@@ -218,7 +218,7 @@ Z(s)/D(s) = S(s) = (6s³ + 5s² + s)/(6s³ + 5s² + 1,96s + 0,256)
 O PI adotado **atende a todos os requisitos a–f**, no modelo linear e com restrições. As limitações demonstradas são:
 
 1. **Modo mais lento limitado estruturalmente.** A soma dos polos é `−5/6` para quaisquer ganhos (item 18.2), então nenhum PI faz todos os modos decaírem mais rápido que `e^(−5t/18)`. Isso não impede acomodação de 2% abaixo de 14 s, porque o resíduo do modo lento pode ser compensado; mas só a ação derivativa altera o coeficiente de `s²`. A seção do [PID](pid.md) mostra que, com este atuador, esse grau de liberdade a mais rende pouco.
-2. **Limite físico do atuador.** Com `0 ≤ u ≤ 900`, nenhum controlador acomoda antes de 5,85 s (demonstração no item 24 do [PID](pid.md)). O PI adotado, com 8,6–8,8 s, já fica perto desse limite.
+2. **Limite físico do atuador.** Com `0 ≤ u ≤ 900`, nenhum controlador acomoda em 65% (faixa de 2%) antes de 5,85 s (demonstração no item 24 do [PID](pid.md)). O PI adotado, com 8,6–8,8 s, já fica perto desse limite.
 3. **Sintonias mais agressivas violam a restrição de atuação.** Para ζ ≤ 0,6 com σ = 0,30, o limite solicitado excede 1.200. Sem anti-windup, a saturação piora o sobressinal (27% contra 19% no modelo linear, no PI agressivo).
 4. **O pico da perturbação na saída é inevitável** (S(∞) = 1). O controlador só atua sobre a recuperação.
 5. **Dependência do modelo.** Com ±20% em `k`, `τ₁` ou `τ₂` isoladamente, o pior caso tem `ts = 15,8 s`, `Mp = 3,9%` e `MF ≥ 65,8°`. Com os três erros de ±20% simultâneos, o pior canto chega a `ts = 19,7 s` e `Mp = 9,8%`, no limite dos requisitos. O modelo é local e hipotético, e uma implantação real exigiria identificação experimental.
