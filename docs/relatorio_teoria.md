@@ -1,7 +1,7 @@
 ---
 title: "Modelagem e controle da utilização de CPU em um servidor web"
 subtitle: "Tema 4 — Relatório técnico da disciplina Teoria de Controle"
-author: "Lucas, João Marcelo, Ahmed, Luís Fernando e Arthur Santana"
+author: "Lucas Roseno, João Marcelo, Ahmed, Luiz Fernando e Arthur Santana"
 date: "30 de novembro de 2026"
 lang: pt-BR
 papersize: a4
