@@ -52,7 +52,7 @@ Efeito isolado do limite inteiro: desvio máximo de `0,008 pp`.
 Com `0 ≤ u ≤ 900`, a resposta impulsiva não negativa de `G` dá `y(t) ≤ 36[1 + 2e^(−t/2) − 3e^(−t/3)]` pp.
 A CPU só pode atingir 10%, 90% e 98% da variação de 25 pp a partir de
 `t = 1,05 s`, `5,26 s` e `5,85 s`.
-Logo, nenhum controlador causal obtém acomodação de 2% abaixo de `5,85 s`.
+Logo, nenhum controlador causal leva a CPU à faixa de 2% em torno de 65% antes de `5,85 s`.
 
 ## Varredura: polos ideais mais rápidos (ζ = 0,75, p₃ = σ, polo do filtro em (8/3)σ)
 

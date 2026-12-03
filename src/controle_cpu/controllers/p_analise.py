@@ -283,7 +283,7 @@ def figure_kp_influence(p: ModelParameters, t: np.ndarray, path: Path) -> None:
     aw.plot(kps, wn, color=BLUE, lw=2)
     aw.set_ylabel("ωₙ (rad/s)")
     aw.set_title("Frequência natural ωₙ(Kp) = √[(1 + 0,04·Kp)/6]", color=INK, loc="left")
-    aw.text(kp_crit + 1.0, wn.max() * 0.15, f"Kp = {br(kp_crit, 3)}\n(ζ = 1)", color=INK_2, fontsize=9)
+    aw.text(kp_crit + 1.5, wn.max() * 0.93, f"Kp = {br(kp_crit, 3)}\n(ζ = 1)", color=INK_2, fontsize=9)
     aw.text(kp_mp + 1.5, wn.max() * 0.6, f"Kp = {br(kp_mp, 1)}\n(Mp = 10%)", color=INK_2, fontsize=9)
     az.plot(kps, zeta, color=ORANGE, lw=2)
     az.axhline(0.591, color=INK_2, ls=":", lw=1.4)

@@ -2,7 +2,7 @@
 
 Responsável: Integrante 5. A planta e as unidades são as de [modelagem.md](../modelagem.md). Os números abaixo são reproduzidos por `python -m controle_cpu.controllers.pid_analise` e detalhados em [pid_resultados.md](pid_resultados.md); as figuras estão em [`figures/pid/`](../../figures/pid/). Os parâmetros são hipotéticos.
 
-**Resultado central.** O PID adotado atende a–f nos modelos linear e restrito. A ação derivativa, porém, rende muito pouco nesta planta: o atuador só tem 275 requisições de folga acima do equilíbrio (625 de 900). O item 24 demonstra que nenhum controlador acomoda antes de 5,85 s e que o salto permitido no comando limita o avanço de fase da derivada a menos de 10°. Por isso o PID fica praticamente empatado com o PI, que é mais simples.
+**Resultado central.** O PID adotado atende a–f nos modelos linear e restrito. A ação derivativa, porém, rende muito pouco nesta planta: o atuador só tem 275 requisições de folga acima do equilíbrio (625 de 900). O item 24 demonstra que nenhum controlador acomoda em 65% (faixa de 2%) antes de 5,85 s e que o salto permitido no comando limita o avanço de fase da derivada a menos de 10°. Por isso o PID fica praticamente empatado com o PI, que é mais simples.
 
 ## 16. Requisitos e estratégia
 
@@ -152,7 +152,7 @@ y(t) ≤ 0,04·900·[1 + 2e^(−t/2) − 3e^(−t/3)] = 36[1 + 2e^(−t/2) − 3
 
 *Demonstração.* `y(t) = ∫₀ᵗ g(t − τ)u(τ)dτ`, com `g(t) = 0,04(e^(−t/3) − e^(−t/2))`, que é não negativa para `t ≥ 0` (duas etapas de primeira ordem em cascata). Logo `y(t) ≤ 900∫₀ᵗ g(τ)dτ`, que é a resposta ao degrau de 900. ∎
 
-Para entrar na faixa de 2% é preciso `y ≥ 24,5 pp`, o que só ocorre para **`t ≥ 5,85 s`**; para 90% (22,5 pp), `t ≥ 5,26 s`. Portanto **nenhum controlador causal, de qualquer estrutura, acomoda antes de 5,85 s** com este atuador. PI e PID adotados acomodam em 8,2–8,8 s, ou seja, a menos de 3 s do mínimo absoluto.
+Para entrar na faixa de 2% é preciso `y ≥ 24,5 pp`, o que só ocorre para **`t ≥ 5,85 s`**; para 90% (22,5 pp), `t ≥ 5,26 s`. Portanto **nenhum controlador causal, de qualquer estrutura, acomoda em 65% (faixa de 2%) antes de 5,85 s** com este atuador. PI e PID adotados acomodam em 8,2–8,8 s, ou seja, a menos de 3 s do mínimo absoluto.
 
 ![Limite do atuador](../../figures/pid/limite_atuador_pid.png)
 

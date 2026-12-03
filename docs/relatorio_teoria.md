@@ -1,21 +1,24 @@
 ---
 title: "Modelagem e controle da utilização de CPU em um servidor web"
 subtitle: "Tema 4 — Relatório técnico da disciplina Teoria de Controle"
-author:
-  - "Lucas — modelagem e integração"
-  - "João Marcelo — análise proporcional e P"
-  - "Ahmed — PI e comparação numérica"
-  - "Luís Fernando — PD e gráficos comparativos"
-  - "Arthur Santana — responsabilidade atribuída: PID e conclusão"
+author: "Lucas, João Marcelo, Ahmed, Luís Fernando e Arthur Santana"
 date: "30 de novembro de 2026"
 lang: pt-BR
+papersize: a4
 geometry: margin=2cm
 fontsize: 10pt
+mainfont: "DejaVu Sans"
+monofont: "DejaVu Sans Mono"
+header-includes:
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
+  - \usepackage{etoolbox}
+  - \AtBeginEnvironment{longtable}{\footnotesize}
 ---
 
 # Escopo e hipóteses
 
-Este relatório atende ao Tema 4 da disciplina **Teoria de Controle**, itens 1 a 27 do [enunciado preservado](enunciados/Tema_4_Modelagem_e_Controle_CPU.txt). A interface animada do trabalho de Laboratório é outra entrega. Os números da planta são **hipotéticos** e não são medições de um servidor. A medição de CPU é ideal, sem atraso ou ruído; a dinâmica linear é local e a CPU não é saturada no modelo linear.
+Este relatório atende ao Tema 4 da disciplina **Teoria de Controle**, itens 1 a 27 do [enunciado preservado](https://github.com/Lucas-Roseno/controle-cpu-servidor-web/blob/main/docs/enunciados/Tema_4_Modelagem_e_Controle_CPU.txt). A interface animada do trabalho de Laboratório é outra entrega. O código-fonte completo das simulações está no repositório do grupo: <https://github.com/Lucas-Roseno/controle-cpu-servidor-web>. Os números da planta são **hipotéticos** e não são medições de um servidor. A medição de CPU é ideal, sem atraso ou ruído; a dinâmica linear é local e a CPU não é saturada no modelo linear.
 
 O servidor opera nominalmente com 300 requisições concorrentes e 40% de CPU. A referência passa para 65% (`r=25` pontos percentuais, pp). O limite de concorrência solicitado é de 300 a 1.200 requisições, portanto o comando incremental aplicado satisfaz `0 ≤ u ≤ 900`. A perturbação de carga é um degrau de `+8 pp` **somado à saída da planta** em `t=45 s`; a simulação termina em 90 s.
 
@@ -23,21 +26,29 @@ O servidor opera nominalmente com 300 requisições concorrentes e 40% de CPU. A
 
 O diagrama identifica referência, controlador, admissão, resposta da CPU, sensor ideal e perturbação externa:
 
-![Diagrama de blocos da malha de controle.](../figures/diagrama_blocos.png){width=88%}
+![Diagrama de blocos da malha de controle.](../figures/diagrama_blocos.png){width=100%}
 
-Definimos `u` como incremento solicitado do limite (requisições), `x` como incremento admitido (requisições), `y` como variação da CPU causada pela planta (pp), `d` como perturbação (pp) e `z=y+d` como variação medida (pp). A CPU absoluta é `40+z` em %. As equações das duas etapas são
+Definimos `u` como incremento solicitado do limite (requisições), `x` como incremento admitido (requisições), `y` como variação da CPU causada pela planta (pp), `d` como perturbação (pp) e `z=y+d` como variação medida (pp). A CPU absoluta é `40+z` em %.
+
+**Por que o ponto nominal.** O modelo descreve variações em torno de 300 requisições e 40% de CPU porque o ganho de 0,04 pp/requisição e as constantes de tempo são aproximações locais, válidas perto dessa condição de operação. Com variáveis incrementais, o ponto nominal corresponde a `u=x=y=0`: as condições iniciais são nulas, as equações ficam lineares, sem termos constantes, e a função de transferência pode ser aplicada diretamente. O modelo não deve ser extrapolado para outros perfis de carga ou para sobrecarga.
+
+As equações das duas etapas, com constantes de tempo em segundos, são
 
 $$2\dot x+x=u,\qquad 3\dot y+y=0{,}04x.$$
 
-Eliminando `x`, resulta
+Na primeira, cada termo está em requisições; na segunda, em pp. Para eliminar `x`, isola-se essa variável na segunda equação e deriva-se o resultado:
 
-$$6\ddot y+5\dot y+y=0{,}04u,$$
+$$x=\frac{3\dot y+y}{0{,}04},\qquad \dot x=\frac{3\ddot y+\dot y}{0{,}04}.$$
+
+Substituindo na primeira e multiplicando por 0,04:
+
+$$2(3\ddot y+\dot y)+(3\dot y+y)=0{,}04u\;\;\Rightarrow\;\;6\ddot y+5\dot y+y=0{,}04u,$$
 
 sem colocar `d` dentro da planta. Com condições iniciais incrementais nulas,
 
 $$G(s)=\frac{Y(s)}{U(s)}=\frac{0{,}04}{(2s+1)(3s+1)}=\frac{0{,}04}{6s^2+5s+1}.$$
 
-Os polos são `−0,5` e `−0,3333 s⁻¹`, não há zeros finitos, a frequência natural é `1/√6 ≈ 0,4082 rad/s` e o amortecimento é `5/(2√6) ≈ 1,0206`. O degrau da planta é estável, superamortecido e não oscilatório. Para um comando constante `U₀`, `y(t)=0,04U₀[1+2e^(−t/2)−3e^(−t/3)]`; o valor final é `0,04U₀`. Em malha aberta, `U₀=625` levaria a 65% antes da perturbação e 73% depois. A dedução e as unidades estão em `docs/modelagem.md`.
+Os polos são `−0,5` e `−0,3333 s⁻¹`, não há zeros finitos, a frequência natural é `1/√6 ≈ 0,4082 rad/s` e o amortecimento é `5/(2√6) ≈ 1,0206`. O degrau da planta é estável, superamortecido e não oscilatório. Para um comando constante `U₀`, `y(t)=0,04U₀[1+2e^(−t/2)−3e^(−t/3)]`; o valor final é `0,04U₀`. Em malha aberta, `U₀=625` levaria a 65% antes da perturbação e 73% depois.
 
 # 6–15. Malha proporcional e limites estruturais
 
@@ -48,20 +59,24 @@ $$T_P(s)=\frac{0{,}04K}{6s^2+5s+1+0{,}04K},\qquad
 
 A primeira coluna de Routh é `6, 5, 1+0,04K`. A malha é assintoticamente estável para `K>−25`, portanto para todo ganho físico `K>0`. O discriminante `1−0,96K` mostra resposta não oscilatória para `0<K≤1,0417`. Acima disso, os polos são conjugados com parte real fixa em `−5/12 s⁻¹`; aumentar `K` eleva a frequência natural `ωₙ=√((1+0,04K)/6)` e reduz o amortecimento `ζ=5/(12ωₙ)`. O LGR parte dos polos da planta `−1/2` e `−1/3`, une-se no ponto de separação `−5/12` (para `K=1,0417`) e segue por assíntotas verticais. Polos para ganhos positivos selecionados:
 
-| K (req/pp) | Polos de malha fechada (s⁻¹) | ωₙ (rad/s) | ζ | Regime | Erro estacionário (pp) |
-|:--|:--|--:|--:|:--|--:|
-| 0,5 | −0,477; −0,357 | 0,412 | 1,011 | superamortecido | 24,51 |
-| 1,0417 | −0,417 (duplo) | 0,417 | 1,000 | crítico | 24,00 |
-| 5 | −0,417 ± j0,162 | 0,447 | 0,932 | subamortecido | 20,83 |
-| 20 | −0,417 ± j0,356 | 0,548 | 0,761 | subamortecido | 13,89 |
-| 100 | −0,417 ± j0,823 | 0,924 | 0,451 | subamortecido | 5,00 |
-| 600 | −0,417 ± j1,998 | 2,041 | 0,204 | muito subamortecido | 1,00 |
+| K (req/pp) | Polos (s⁻¹) | ωₙ (rad/s) | ζ | Subida (s) | Acomodação (s) | Sobressinal (%) | Erro (pp) |
+|:----|:---------|---:|---:|---:|-----:|-----:|---:|
+| 0,5 | −0,477; −0,357 | 0,412 | 1,011 | 8,27 | 14,44 | 0,0 | 24,51 |
+| 1,0417 | −0,417 (duplo) | 0,417 | 1,000 | 8,06 | 14,00 | 0,0 | 24,00 |
+| 5 | −0,417 ± j0,162 | 0,447 | 0,932 | 6,77 | 11,30 | 0,0 | 20,83 |
+| 20 | −0,417 ± j0,356 | 0,548 | 0,761 | 4,24 | 10,27 | 2,5 | 13,89 |
+| 100 | −0,417 ± j0,812 | 0,913 | 0,456 | 1,71 | 9,12 | 20,0 | 5,00 |
+| 600 | −0,417 ± j1,998 | 2,041 | 0,204 | 0,59 | 8,40 | 51,9 | 1,00 |
+
+Os tempos e o sobressinal são do modelo linear sem restrições, em relação ao valor final de cada resposta. Com `K>36`, o comando inicial `25K` já ultrapassa as 900 requisições disponíveis.
+
+**Polos e rapidez da resposta.** A parte real dos polos define a velocidade com que o transitório decai, e a parte imaginária define a oscilação. Até `K=1,0417`, o polo mais lento se desloca de `−1/3` para `−5/12` e a resposta acelera sem oscilar. Acima desse ganho, a parte real não muda mais: o transitório decai com `e^(−5t/12)` (constante de tempo de 2,4 s) para qualquer `K`. Aumentar `K` eleva apenas a parte imaginária, o que encurta a subida, de 8,06 s para 0,59 s na tabela, mas aumenta o sobressinal até 51,9%. A acomodação melhora pouco, de 10,27 s com `K=20` para 8,40 s com `K=600`.
 
 ![LGR do sistema proporcional.](../figures/p/lgr_p.png){width=72%}
 
 ![Influência de K na frequência natural e no amortecimento.](../figures/p/influencia_kp_p.png){width=80%}
 
-Para a referência de 25 pp, o erro estacionário é `25/(1+0,04K)`; a parte permanente de uma perturbação de 8 pp é `8/(1+0,04K)`. Um `K` finito não elimina nenhum deles. Sobressinal de até 10% requer `K≤49,52` aproximadamente, enquanto erro de até 1 pp exige `K≥600`. As faixas não se intersectam: o ajuste apenas proporcional não satisfaz simultaneamente precisão e sobressinal. A análise completa está em `docs/controladores/p.md`.
+Para a referência de 25 pp, o erro estacionário é `25/(1+0,04K)`; a parte permanente de uma perturbação de 8 pp é `8/(1+0,04K)`. Um `K` finito não elimina nenhum deles. Sobressinal de até 10% requer `K≤49,52` aproximadamente, enquanto erro de até 1 pp exige `K≥600`. As faixas não se intersectam: o ajuste apenas proporcional não satisfaz simultaneamente precisão e sobressinal.
 
 # 16–24. Projeto dos controladores
 
@@ -69,7 +84,9 @@ As metas comuns são subida 10–90% `≤8 s`, acomodação em 2% `≤18 s`, sob
 
 ## P
 
-`C_P(s)=20 req/pp` produz polos `−0,417±j0,356 s⁻¹`; a malha é estável e `|L(jω)|≤0,8<1`, logo não há cruzamento de 0 dB (MG e MF infinitas). No cenário discreto, subida `4,21 s`, acomodação `10,29 s` e sobressinal `2,62%` parecem bons, mas a CPU fica perto de `51,12%`: erro `13,88 pp`, que viola a meta. O limite solicitado fica entre 418 e 800 requisições; a perturbação só é atenuada pelo fator `1/(1+0,04K)=0,556`.
+`C_P(s)=20 req/pp` produz polos `−0,417±j0,356 s⁻¹`; a malha é estável e `|L(jω)|≤0,8<1`, logo não há cruzamento de 0 dB (MG infinita e MF indefinida). No cenário discreto, subida `4,21 s`, acomodação `10,29 s` e sobressinal `2,62%` parecem bons, mas a CPU fica perto de `51,12%`: erro `13,88 pp`, que viola a meta. O limite solicitado fica entre 418 e 800 requisições; a perturbação só é atenuada pelo fator `1/(1+0,04K)=0,556`.
+
+![Bode da malha aberta compensada com P.](../figures/p/bode_p.png){width=68%}
 
 ![Resposta do controlador P.](../figures/p/resposta_p.png){width=78%}
 
@@ -100,7 +117,7 @@ $$C_{PD}(s)=12\left(1+\frac{1{,}5s}{1{,}5s+1}\right)
 =\frac{12(3s+1)}{1{,}5s+1},\qquad
 T_{PD}(s)=\frac{0{,}48}{3s^2+3{,}5s+1{,}48},$$
 
-após o cancelamento exato do fator `3s+1` na transferência da referência. A malha fechada é estável, sem cruzamento de 0 dB; a resposta restrita tem subida `3,66 s`, acomodação `5,65 s`, sobressinal `1,03%` e limite máximo 881. Contudo, sem integral o erro de referência fica em `16,88 pp`, violando a precisão. Manter o comando linear na faixa exige `Kp(1+N)≤36` e, após a perturbação, `N<2,125`; erro de 1 pp exigiria `Kp≥600`. Veja a análise completa em `docs/controladores/pd.md`.
+após o cancelamento exato do fator `3s+1` na transferência da referência. A malha fechada é estável, sem cruzamento de 0 dB; a resposta restrita tem subida `3,66 s`, acomodação `5,65 s`, sobressinal `1,03%` e limite máximo 881. Contudo, sem integral o erro de referência fica em `16,88 pp`, violando a precisão. Manter o comando linear na faixa exige `Kp(1+N)≤36` no degrau de referência e `N≤25/[8(1+0,04Kp)]−1` no degrau de perturbação. Com `Kp=12`, isso dá `N≤1,11`, e o projeto usa `N=1`. Erro de 1 pp exigiria `Kp≥600`.
 
 ![LGR da malha compensada com PD filtrado.](../figures/pd/lgr_pd.png){width=67%}
 
@@ -124,7 +141,7 @@ $$C_{PID}(s)=26+\frac{7{,}2}{s}+\frac{10s}{1{,}25s+1}
 $$\Delta_{PID}(s)=7{,}5s^4+12{,}25s^3+7{,}95s^2+2{,}4s+0{,}288,\qquad
 T_{PID}(s)=\frac{1{,}7s^2+1{,}4s+0{,}288}{\Delta_{PID}(s)}.$$
 
-Os polos reais são `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira coluna de Routh (`7,5; 12,25; 6,48; 1,86; 0,288`) é positiva. O filtro é lento porque o atuador não admite um salto maior, por isso os polos filtrados diferem dos ideais e o desempenho é aferido por simulação. O Bode dá MF `70,7°` e MG infinita. Na simulação restrita: subida `5,41 s`, acomodação `8,20 s`, sobressinal `1,85%`, limite entre 654 e 1.146 e recuperação em `7,13 s`.
+Com o filtro, os polos efetivos da malha são `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira coluna de Routh (`7,5; 12,25; 6,48; 1,86; 0,288`) é positiva. O filtro é lento porque o atuador não admite um salto maior, por isso os polos filtrados diferem dos ideais e o desempenho é aferido por simulação. O Bode dá MF `70,7°` e MG infinita. Na simulação restrita: subida `5,41 s`, acomodação `8,20 s`, sobressinal `1,85%`, limite entre 654 e 1.146 e recuperação em `7,13 s`.
 
 ![LGR do PID filtrado.](../figures/pid/lgr_pid.png){width=66%}
 
@@ -132,7 +149,7 @@ Os polos reais são `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira c
 
 ![Resposta temporal e limite solicitado do PID.](../figures/pid/resposta_pid.png){width=78%}
 
-**Limitações demonstradas (item 24).** *Teorema 1:* como a resposta impulsiva $g(t)=0{,}04\,(e^{-t/3}-e^{-t/2})$ é não negativa, qualquer comando com `0≤u≤900` satisfaz $y(t)\le 36\,[1+2e^{-t/2}-3e^{-t/3}]$. A faixa de 2% exige `y≥24,5 pp`, o que só ocorre para `t≥5,85 s`: **nenhum controlador acomoda antes de 5,85 s** com este atuador. *Proposição 2:* a parte PD é um avanço com razão `1+N`, `N=Kd/(Kp·Tf)`, e `Kp(1+N)≤36` limita o avanço de fase máximo `arcsen(N/(N+2))` a 9,3° para `Kp=26`. Uma varredura com polos ideais mais rápidos (σ de 0,31 a 0,50) leva o limite solicitado a 1.336–6.550 requisições e, com saturação, piora a acomodação (9,5–11,7 s). O PID adotado é o mais rápido dessa família que respeita a faixa.
+**Limitações demonstradas (item 24).** *Teorema 1:* como a resposta impulsiva $g(t)=0{,}04\,(e^{-t/3}-e^{-t/2})$ é não negativa, qualquer comando com `0≤u≤900` satisfaz $y(t)\le 36\,[1+2e^{-t/2}-3e^{-t/3}]$. A faixa de 2% exige `y≥24,5 pp`, o que só ocorre para `t≥5,85 s`: **nenhum controlador leva a CPU à faixa de 2% em torno de 65% antes de 5,85 s** com este atuador. O PD acomoda em 5,65 s porque estabiliza em 48%, e não em 65%. *Proposição 2:* a parte PD é um avanço com razão `1+N`, `N=Kd/(Kp·Tf)`, e `Kp(1+N)≤36` limita o avanço de fase máximo `arcsen(N/(N+2))` a 9,3° para `Kp=26`. Uma varredura com polos ideais mais rápidos (σ de 0,31 a 0,50) leva o limite solicitado a 1.336–6.550 requisições e, com saturação, piora a acomodação (8,3–11,7 s, contra 8,2 s do adotado). O PID adotado é o mais rápido dessa família que respeita a faixa.
 
 ![Limite de rapidez imposto pelo atuador.](../figures/pid/limite_atuador_pid.png){width=74%}
 
@@ -142,29 +159,18 @@ Os polos reais são `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira c
 
 Nenhum dos quatro controladores adotados satura no cenário nominal: os limites aplicados ficam entre 317 e 1.146 requisições. O arredondamento do limite para inteiro (uma requisição vale 0,04 pp) altera a CPU em no máximo 0,009 pp (P), 0,005 pp (PI), 0,012 pp (PD) e 0,008 pp (PID), muito abaixo da tolerância de 1 pp, sem ciclo-limite. P e PD não têm integrador e não sofrem windup. PI e PID usam integração condicional; nos ensaios com saturação forçada (PI agressivo e referência de 80% no PID), ela evita o sobressinal e a demora de recuperação causados pelo acúmulo da integral. Os períodos de atualização recomendados são `Ts≤0,5 s` para P, PI e PID e `Ts≤1 s` para PD.
 
-\clearpage
-
 # 25–26. Comparação dos quatro controladores
 
-Todos os quatro projetos adotados são estáveis no modelo linear. Ganhos e margens da malha aberta compensada:
+Os quatro projetos são estáveis. A tabela reúne os resultados do modelo **linear sem restrições**:
 
-| Controlador | Ganhos adotados | Margens: MG / MF |
-|:--|:--|:--|
-| P | `Kp=20` | ∞ / sem cruzamento de 0 dB |
-| PI | `Kp=24; Ki=6,4` | ∞ / 69,6° |
-| PD | `Kp=12; Td=1,5; Tf=1,5` | ∞ / sem cruzamento de 0 dB |
-| PID | `Kp=26; Ki=7,2; Kd=10; Tf=1,25` | ∞ / 70,7° |
+| Controlador | Ganhos | Estável? | Subida (s) | Acomod. (s) | Sobres. (%) | Erro (pp) | MG | MF | Limite máx. solicitado |
+|:------|:-----------|:-----|----:|-----:|----:|----:|--:|:------|------:|
+| P | Kp=20 | sim | 4,25 | 10,27 | 2,52 | 13,89 | ∞ | indefinida | 800 |
+| PI | Kp=24; Ki=6,4 | sim | 5,72 | 8,76 | 0,93 | ≈0 | ∞ | 69,6° | 1.073 |
+| PD | Kp=12; Td=1,5; Tf=1,5 | sim | 3,68 | 5,71 | 0,92 | 16,89 | ∞ | indefinida | 900 |
+| PID | Kp=26; Ki=7,2; Kd=10; Tf=1,25 | sim | 5,50 | 8,42 | 1,44 | ≈0 | ∞ | 70,7° | 1.153 |
 
-MG = ∞ indica ausência de cruzamento da fase em −180° em frequência finita. Para P e PD, a magnitude da malha não cruza 0 dB; a MF clássica fica indefinida, representada por ∞ na tabela gerada. As margens não são definidas para o sistema saturado e aparecem apenas como referência do projeto linear.
-
-Na simulação **linear sem restrições**:
-
-| Controlador | Subida (s) | Acomodação (s) | Sobressinal (%) | Erro (pp) | Limite máximo solicitado |
-|:--|--:|--:|--:|--:|--:|
-| P | 4,25 | 10,27 | 2,52 | 13,89 | 800 |
-| PI | 5,72 | 8,76 | 0,93 | ≈0 | 1.073 |
-| PD | 3,68 | 5,71 | 0,92 | 16,89 | 900 |
-| PID | 5,50 | 8,42 | 1,44 | ≈0 | 1.153 |
+MG = ∞ indica que a fase não cruza −180° em frequência finita. Em P e PD, o módulo da malha aberta não cruza 0 dB, por isso a MF é indefinida e o requisito de margem não é restritivo. As margens valem só para o modelo linear.
 
 Na simulação **restrita** comum (`Ts=0,1 s`):
 
@@ -175,7 +181,7 @@ Na simulação **restrita** comum (`Ts=0,1 s`):
 | PD | 3,66 | 5,65 | 1,03 | 16,88 | 881 | não retorna |
 | PID | 5,41 | 8,20 | 1,85 | ≈0 | 1.146 | 7,13 s |
 
-P e PD terminam abaixo de 65%; seus tempos curtos não demonstram bom seguimento da referência. PI e PID satisfazem as metas a–f no cenário nominal. A tabela completa dos modelos linear e restrito, inclusive margens e polos, está em `docs/tabela_comparativa.md` e é regenerada dos arquivos em `resultados/`. As curvas sobrepostas mostram CPU absoluta, referência, esforço e rejeição:
+P e PD terminam abaixo de 65%; seus tempos curtos não demonstram bom seguimento da referência. PI e PID satisfazem as metas a–f no cenário nominal. As curvas sobrepostas mostram CPU absoluta, referência, esforço e rejeição:
 
 ![Comparação temporal dos quatro controladores.](../figures/comparacao/resposta_comparacao.png){width=84%}
 
@@ -187,13 +193,13 @@ Diante da perturbação, todos sofrem o mesmo salto de 8 pp em `t=45 s`, pois `S
 
 O **PI com integração condicional** (`Kp=24`, `Ki=6,4`) oferece o melhor compromisso para o **modelo nominal didático**. Ele atende a todos os requisitos com folga (acomodação de 8,55 s, sobressinal de 1,47%, erro nulo, MF de 69,6° e limite máximo de 1.076 requisições) e é o mais simples dos controladores que atendem a precisão.
 
-O PID também atende a–f, mas a derivada não traz ganho relevante nesta planta. O equilíbrio em 65% consome 625 das 900 requisições disponíveis, nenhum controlador acomoda antes de 5,85 s (Teorema 1) e o salto permitido no comando limita o avanço de fase da derivada a menos de 10° (Proposição 2). Frente ao PI, o PID ganha 0,35 s na acomodação e 0,41 s na recuperação, mas tem sobressinal um pouco maior, 70 requisições a menos de folga de atuação, cerca de 40% mais ruído no comando e dois parâmetros a mais. O PID só seria preferível se o atuador tivesse mais folga acima do equilíbrio.
+O PID também atende a–f, mas a derivada não traz ganho relevante nesta planta. O equilíbrio em 65% consome 625 das 900 requisições disponíveis, nenhum controlador acomoda em 65% antes de 5,85 s (Teorema 1) e o salto permitido no comando limita o avanço de fase da derivada a menos de 10° (Proposição 2). Frente ao PI, o PID ganha 0,35 s na acomodação e 0,41 s na recuperação, mas tem sobressinal um pouco maior, 70 requisições a menos de folga de atuação, cerca de 40% mais ruído no comando e dois parâmetros a mais. O PID só seria preferível se o atuador tivesse mais folga acima do equilíbrio.
 
 P e PD são estáveis e respeitam o limite, mas falham no erro de regime. Nenhum controlador evita o salto imediato da perturbação porque ela entra na saída; o ganho está na recuperação posterior. A conclusão não extrapola os resultados didáticos para um servidor de produção: uma decisão real exigiria identificação experimental e ensaios com ruído e atraso.
 
 # Código e reprodução
 
-As simulações usam Python 3.10+, NumPy, SciPy e Matplotlib. Na raiz do repositório:
+O código-fonte completo está em <https://github.com/Lucas-Roseno/controle-cpu-servidor-web>. As simulações usam Python 3.10+, NumPy, SciPy e Matplotlib. Na raiz do repositório:
 
 ```bash
 python3 -m venv .venv
@@ -211,4 +217,4 @@ Os módulos `src/controle_cpu/model.py`, `malha_fechada.py`, `metricas.py` e `co
 
 # Referência
 
-- Enunciado do Tema 4, **Modelagem e Controle da Utilização de CPU em um Servidor Web**, fornecido para a disciplina e preservado em `docs/enunciados/Tema_4_Modelagem_e_Controle_CPU.txt`. Os parâmetros físicos deste relatório vêm desse enunciado; as sintonias e simulações foram desenvolvidas no projeto.
+- Enunciado do Tema 4, **Modelagem e Controle da Utilização de CPU em um Servidor Web**, fornecido para a disciplina e [preservado no repositório](https://github.com/Lucas-Roseno/controle-cpu-servidor-web/blob/main/docs/enunciados/Tema_4_Modelagem_e_Controle_CPU.txt). Os parâmetros físicos deste relatório vêm desse enunciado; as sintonias e simulações foram desenvolvidas no projeto.

@@ -59,7 +59,7 @@ Normalizando por `a₂ = 6`:
 
 ![Influência de Kp](../../figures/p/influencia_kp_p.png)
 
-Essa é a observação estrutural mais importante: **nenhum valor de Kp faz o modo mais lento decair mais rápido que `exp(−5t/12)`**, logo `ts ≈ 4·12/5 = 9,6 s` é praticamente o piso atingível, independentemente da sintonia.
+Essa é a observação estrutural mais importante: **nenhum valor de Kp faz o modo mais lento decair mais rápido que `exp(−5t/12)`**, e a estimativa pela envoltória é `ts ≈ 4·12/5 = 9,6 s` para qualquer `Kp > 1,0417`. O `ts` simulado varia em torno dela; o menor valor, cerca de 6,8 s, ocorre em `Kp ≈ 17,5`, quando o sobressinal ainda cabe na faixa de 2%.
 
 ## 10. Limitações do P
 
@@ -79,7 +79,7 @@ Partida: dois polos reais em `−1/3` e `−1/2`. O LGR tem dois ramos no eixo r
 | 1,0417 | −0,417 (duplo) | 0,417 | 1,000 | crítico | 24,00 |
 | 5 | −0,417 ± j0,162 | 0,447 | 0,932 | subamortecido | 20,83 |
 | 20 (adotado) | −0,417 ± j0,356 | 0,548 | 0,761 | subamortecido | 13,89 |
-| 100 | −0,417 ± j0,823 | 0,924 | 0,451 | subamortecido | 5,00 |
+| 100 | −0,417 ± j0,812 | 0,913 | 0,456 | subamortecido | 5,00 |
 | 600 | −0,417 ± j1,998 | 2,041 | 0,204 | muito subamortecido | 1,00 |
 
 Observação crítica: a **parte real dos polos dominantes é fixa em −5/12** assim que `Kp > 1,0417`. Aumentar Kp só acrescenta oscilação e não acelera o decaimento do envelope.
