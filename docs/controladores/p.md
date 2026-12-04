@@ -47,10 +47,10 @@ Discriminante da equação característica:
 
 ## 9. Influência de Kp em ωₙ e ζ
 
-Normalizando por `a₂ = 6`:
+Dividindo a equação característica `6s² + 5s + (1+0,04Kp) = 0` por `6` para pôr na forma canônica `s² + 2ζωₙ s + ωₙ² = 0`, identifica-se `ωₙ² = (1+0,04Kp)/6` e `2ζωₙ = 5/6`. Logo:
 
 ```text
-ωₙ(Kp) = √[(1 + 0,04Kp)/6]           ζ(Kp) = 5/(2·a₂·ωₙ(Kp)) = 5/(12·ωₙ(Kp))
+ωₙ(Kp) = √[(1 + 0,04Kp)/6]           ζ(Kp) = 5/(12·ωₙ(Kp))
 ```
 
 - ωₙ cresce monotonicamente com Kp (de `1/√6 ≈ 0,408` em Kp = 0 para o infinito).
@@ -79,7 +79,7 @@ Partida: dois polos reais em `−1/3` e `−1/2`. O LGR tem dois ramos no eixo r
 | 1,0417 | −0,417 (duplo) | 0,417 | 1,000 | crítico | 24,00 |
 | 5 | −0,417 ± j0,162 | 0,447 | 0,932 | subamortecido | 20,83 |
 | 20 (adotado) | −0,417 ± j0,356 | 0,548 | 0,761 | subamortecido | 13,89 |
-| 100 | −0,417 ± j0,812 | 0,913 | 0,456 | subamortecido | 5,00 |
+| 100 | −0,417 ± j0,8122 | 0,9129 | 0,4564 | subamortecido | 5,00 |
 | 600 | −0,417 ± j1,998 | 2,041 | 0,204 | muito subamortecido | 1,00 |
 
 Observação crítica: a **parte real dos polos dominantes é fixa em −5/12** assim que `Kp > 1,0417`. Aumentar Kp só acrescenta oscilação e não acelera o decaimento do envelope.
@@ -101,7 +101,7 @@ Como `49,52 < 600`, nenhum P cumpre c e d simultaneamente. Esse resultado é uma
 | b. `ts` (2%) ≤ 18 s | `ts ≈ 4/σ ≤ 18` ⇒ `σ ≥ 4/18 ≈ 0,222 s⁻¹`. Com Kp > 1,0417, σ = 5/12 ≈ 0,417 atende com folga |
 | c. `Mp` ≤ 10% | `ζ ≥ 0,591` ⇒ `Kp ≤ 49,52 req/pp` |
 | d. Erro ≤ 1 pp | Malha tipo 0: `e∞ = 25/(1 + 0,04Kp) ≤ 1` ⇒ **`Kp ≥ 600 req/pp`** |
-| e. MF ≥ 45° | No modelo linear, `|L(jω)| = 0,04Kp/|jω−p₁||jω−p₂|`. Para `Kp ≤ 25`, `|L| < 1` em toda frequência ⇒ não há ωc e **MF = ∞**. Para Kp maior, há ωc e a MF é finita (item 21) |
+| e. MF ≥ 45° | No modelo linear, `|L(jω)| = 0,04Kp/|jω−p₁||jω−p₂|`. Para `Kp ≤ 25`, `|L| < 1` em toda frequência ⇒ **não há cruzamento de 0 dB**, e a MF clássica não está definida; a robustez é dada pela **margem de módulo** `1 − ‖L‖∞ = 1 − 0,04Kp`. Para Kp maior, há ωc e a MF é finita (item 21) |
 | f. 300 ≤ `L_s` ≤ 1.200 (comando linear sem saturação) | Pelo teorema do valor inicial, `u(0⁺) = 25·Kp ≤ 900` ⇒ `Kp ≤ 36`. Para evitar `L_s < 300` após a perturbação, `25·Kp/(1 + 0,04Kp) − 8·Kp ≥ 0` ⇒ `Kp ≤ 53,125`. O primeiro domina |
 
 As faixas se cruzam apenas em **a–c, e, f ⇒ Kp ∈ (0; 36]** (a e b são confortáveis para qualquer Kp subamortecido). O requisito d sozinho exige `Kp ≥ 600`, incompatível com f.
@@ -179,9 +179,9 @@ Na escala absoluta, a CPU parte de 40%, cruza o pico de **51,89% em t ≈ 6,9 s*
 ∠L(jω) = −arctan(2ω) − arctan(3ω)   ∈ (−180°; 0°] para ω finito
 ```
 
-A fase nunca cruza −180° ⇒ **MG = ∞** para todo `Kp > 0`. Quanto à margem de fase, `|L(jω)| = 0,04Kp/|(2jω + 1)(3jω + 1)|` tem máximo em ω = 0: `|L(0)| = 0,04Kp`. Enquanto `0,04Kp ≤ 1` (isto é, **Kp ≤ 25**), `|L| < 1` em toda frequência finita e não há ωc; a definição clássica de MF usa esse ponto, por isso diz-se que **MF = ∞** aqui.
+A fase nunca cruza −180° ⇒ **MG = ∞** para todo `Kp > 0`. Quanto à margem de fase, `|L(jω)| = 0,04Kp/|(2jω + 1)(3jω + 1)|` tem máximo em ω = 0: `|L(0)| = 0,04Kp`. Enquanto `0,04Kp ≤ 1` (isto é, **Kp ≤ 25**), `|L| < 1` em toda frequência finita e **não há cruzamento de 0 dB**; a definição clássica de MF usa esse ponto, por isso a MF clássica **não está definida** aqui. A robustez em módulo deve ser medida pela **margem de módulo** `1 − ‖L‖∞`.
 
-- Para o `Kp = 20` adotado: `|L(0)| = 0,8` ⇒ **MF = ∞** (sem cruzamento de 0 dB). O requisito e é atendido com folga máxima.
+- Para o `Kp = 20` adotado: `‖L‖∞ = |L(0)| = 0,8`, portanto **margem de módulo = 0,20**, equivalente a `20·log₁₀(1/0,8) ≈ 1,94 dB` de folga antes do primeiro cruzamento de 0 dB. O requisito e é atendido (não há cruzamento, portanto nenhum ponto de operação com MF < 45°).
 - Para `Kp = 49`, `|L(0)| = 1,96`; o cruzamento de 0 dB ocorre em ωc ≈ 0,392 rad/s, onde a fase é `−87,7°`, então MF ≈ `92,3°`, ainda muito acima de 45°.
 - A MF vale exatamente 45° quando o cruzamento ocorre em ω = 1 rad/s (fase −135°), isto é, `0,04Kp = |(2j + 1)(3j + 1)| = √50` ⇒ `Kp ≈ 176,8`. Acima disso, a MF cai abaixo de 45°. O projeto escolhido fica longe desse regime.
 
@@ -225,7 +225,9 @@ Z(s)/D(s) = S(s) = (6s² + 5s + 1)/(6s² + 5s + 1,8)
 ```
 
 - **S(∞) = 1**: no instante `t = 45 s`, a perturbação eleva a CPU em **8 pp**, de cerca de **51,11% para 59,11%**. A planta estritamente própria não reage instantaneamente para compensar esse salto.
-- **S(0) = 1/(1 + k·Kp) = 1/1,8 = 0,556**: em regime após a perturbação, a CPU estabiliza em `40 + 25·(0,8/1,8) + 8·(1/1,8) = 55,56%`. Dos 8 pp injetados, permanecem **4,44 pp** e a realimentação rejeita **3,56 pp**. O erro em relação à referência cai de 13,89 pp para 9,44 pp porque a perturbação é positiva, mas a CPU continua abaixo de 65%.
+- **S(0) = 1/(1 + k·Kp) = 1/1,8 = 0,556**: em regime após a perturbação, a CPU estabiliza em `40 + 25·(0,8/1,8) + 8·(1/1,8) = 55,56%`. Dos 8 pp injetados, permanecem **4,44 pp** e a realimentação rejeita **3,56 pp**. O erro em relação à referência cai de 13,89 pp para 9,44 pp.
+
+  **Observação importante (parecer docente §3.8):** essa redução aparente do erro **não é mérito do controlador**. Ela ocorre apenas por coincidência de sinal: a perturbação é positiva (`+8 pp`) e a CPU estava abaixo da referência, então os dois efeitos se compensam parcialmente. Uma perturbação negativa de igual magnitude (`−8 pp`) **aumentaria** o erro para `13,89 + 8·0,556 = 18,33 pp`. O comportamento intrínseco do P é dado por `|S(0)|`, não pela diferença entre erros de antes e depois.
 - O P adotado **não retorna** à faixa 65 ± 0,5%. O tempo de recuperação não é definido (o sinal termina fora da faixa). Essa também é uma manifestação do item 10.
 - Para comparar somente a rejeição da perturbação, mantenha em malha aberta o comando que sustentava **51,11%** antes de 45 s (`u ≈ 277,78`). Sem realimentação, a CPU terminaria em **59,11%**; com o P, termina em **55,56%**. A diferença é **3,56 pp**, ou **44,4%** dos 8 pp injetados. O cenário de malha aberta com `u = 625` tem outro ponto de partida (65%) e termina em 73%.
 
@@ -250,7 +252,7 @@ As limitações se condensam em dois lemas analíticos e um teorema de incompati
 Métricas não aplicáveis ou que não restringem:
 
 - **MG = ∞** para todo Kp > 0 (fase > −180° em toda frequência finita).
-- **MF = ∞** para `Kp ≤ 25`, não definida de forma clássica porque `|L(jω)| < 1` em toda frequência.
+- **MF clássica não está definida** para `Kp ≤ 25`, porque `|L(jω)| < 1` em toda frequência (sem cruzamento de 0 dB). Para `Kp = 20`, margem de módulo = 1,94 dB.
 - **Recuperação da perturbação**: indefinida — a CPU termina fora da faixa de ±0,5% da referência.
 
 Outras limitações demonstradas:

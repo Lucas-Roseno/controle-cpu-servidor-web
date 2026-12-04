@@ -75,7 +75,12 @@ Normalizando a equação característica, `s³ + (5/6)s² + …`, o coeficiente 
 p₁ + p₂ + p₃ = −5/6 s⁻¹   (para quaisquer ganhos do PI)
 ```
 
-Com um par `−σ ± jωd` e um polo real `−p₃`, vale `p₃ = 5/6 − 2σ`. A parte real do **polo mais lento**, `min(σ, 5/6 − 2σ)`, é máxima quando as partes reais são iguais: `σ* = 5/18 ≈ 0,278 s⁻¹`. Esse é um limite rigoroso para a **taxa de decaimento do modo mais lento**: nenhum PI faz todos os modos decaírem mais rápido que `e^(−5t/18)`.
+Com um par `−σ ± jωd` e um polo real `−p₃`, vale `p₃ = 5/6 − 2σ`. É preciso separar duas afirmações (parecer docente §3.3):
+
+- **Limite estrutural (fato):** a soma `p₁ + p₂ + p₃ = −5/6` é fixa pela planta e pela estrutura PI, independentemente dos ganhos. Esse é um invariante.
+- **Escolha ótima (consequência):** se, **adicionalmente**, forem impostas partes reais iguais aos três polos, então a parte real comum vale `σ* = 5/18 ≈ 0,278 s⁻¹`, que maximiza `min(σ, 5/6 − 2σ)`. Isso é um ponto ótimo sob a função custo "maximizar a parte real do polo mais lento", não um limite geral: alocações com partes reais diferentes são perfeitamente permitidas.
+
+Em qualquer caso, **nenhum PI faz todos os modos decaírem mais rápido que `e^(−5t/18)`**, porque pelo menos um polo tem parte real `≤ 5/18`.
 
 Esse limite **não** se traduz em `ts ≥ 4/σ* ≈ 14,4 s`. A estimativa `ts ≈ 4/σ` trata o envelope de cada modo isoladamente. A acomodação de 2% depende também dos **resíduos** de cada modo e de como eles se combinam. Se o par for mais rápido (`σ > 5/18`), o polo real fica mais lento, mas sua parcela na resposta tem sinal oposto ao sobressinal do par. A cauda lenta então compensa o pico e a saída entra cedo na faixa de 2%. A simulação confirma: o projeto adotado tem polo real em `−0,225 s⁻¹` (mais lento que 5/18) e acomoda em **8,76 s**, contra 14,53 s do projeto com partes reais iguais.
 
@@ -93,7 +98,7 @@ Igualando com `s³ + (5/6)s² + [(1 + 0,04Kp)/6]s + 0,04Ki/6`:
 Kp = [6(ωₙ² + 2σp₃) − 1]/0,04        Ki = 6ωₙ²p₃/0,04
 ```
 
-Escolhas: **`σ = 0,30 s⁻¹`** para o par (acima de 5/18, pelo argumento do item 18.2) e **`ζ = 0,7`**. Esse ζ deixa folga sobre `ζ ≥ 0,591`, porque o zero do PI aumenta o sobressinal em relação à fórmula de segunda ordem. Resultam `ωₙ = 0,4286 rad/s`, `ωd = 0,3061 rad/s` e `p₃ = 5/6 − 0,6 = 0,2333 s⁻¹`. Os ganhos exatos são `Kp = 23,55 req/pp` e `Ki = 6,429 req/(pp·s)`. Para facilitar a implementação, adotam-se **`Kp = 24 req/pp` e `Ki = 6,4 req/(pp·s)` (`Ti = 3,75 s`)**. Com eles, os polos ficam em `−0,3043 ± j0,3119` e `−0,2246` s⁻¹, praticamente sobre o projeto.
+Escolhas: **`σ = 0,30 s⁻¹`** para o par (acima de 5/18, pelo argumento do item 18.2) e **`ζ = 0,7`**. Esse ζ deixa folga sobre `ζ ≥ 0,591`. A fórmula clássica de segunda ordem para o sobressinal ignora o zero do PI em `−Ki/Kp ≈ −0,267` e o terceiro polo; por isso, o sobressinal é aferido pela resposta completa da malha, por **simulação**, em vez de uma correção aproximada sem validação. Resultam `ωₙ = 0,4286 rad/s`, `ωd = 0,3061 rad/s` e `p₃ = 5/6 − 0,6 = 0,2333 s⁻¹`. Os ganhos exatos são `Kp = 23,55 req/pp` e `Ki = 6,429 req/(pp·s)`. Para facilitar a implementação, adotam-se **`Kp = 24 req/pp` e `Ki = 6,4 req/(pp·s)` (`Ti = 3,75 s`)**. Com eles, os polos ficam em `−0,3043 ± j0,3119` e `−0,2246` s⁻¹, praticamente sobre o projeto.
 
 A família também contém os projetos clássicos por cancelamento: `σ = 1/4` gera `Ti = 3 s`, cujo zero cancela o polo lento `−1/3`, e `σ = 1/6` gera `Ti = 2 s`. As alternativas foram comparadas no modelo linear:
 
@@ -174,7 +179,15 @@ Assim, **`L_s ∈ [678; 1.073]` ⊂ [300; 1.200]**: o PI adotado **não satura**
 3. `L = 300 + v`;
 4. satura `L` em [300, 1.200];
 5. arredonda `L` para inteiro;
-6. integra `ξ` com **integração condicional**: congela a integral se o comando está saturado e o erro empurra para mais saturação.
+6. integra `ξ` com **integração condicional** (esquema de *clamping*, parecer docente §3.5): a atualização é
+
+   ```text
+   ξ[k+1] = ξ[k] + Ts·e[k]           se L não saturado,
+            ξ[k] + Ts·e[k]           se L saturado e e·sgn(v_desej − L_sat) < 0 (o erro reduz a saturação),
+            ξ[k]                     caso contrário (congela).
+   ```
+
+   Alternativa clássica não implementada: *back-calculation*, `ξ[k+1] = ξ[k] + Ts(e[k] + (L_sat − v_desej)/T_t)` com ganho de anti-windup `T_t`.
 
 **Arredondamento.** Uma requisição equivale a 0,04 pp, 25 vezes menos que a tolerância de 1 pp. Os valores de regime, 625 e 425, já são inteiros, portanto não há ciclo-limite. Em relação ao mesmo PI sem arredondamento, o desvio máximo é de **0,005 pp**.
 

@@ -8,7 +8,7 @@ Requisitos: tr ≤ 8 s · ts ≤ 18 s · Mp ≤ 10% · erro ≤ 1 pp · MF ≥ 4
 Convenções (iguais para todos, em `src/controle_cpu/metricas.py`): tr de 10% a 90% e ts na faixa de 2% do
 valor final, Mp em relação ao valor final, todos avaliados em [0, 45) s; erro em regime = 25 pp − valor final.
 "Pico após 45 s" é o maior desvio da CPU medida em relação a 65%; "Recuperação" é o tempo, após 45 s, até a CPU
-voltar em definitivo à faixa 65 ± 0,5%. MG = ∞ indica fase que nunca cruza −180°. "N/A": métrica não aplicável
+voltar em definitivo à faixa 65 ± 0,5%. MG = ∞ indica fase que nunca cruza −180°. MF = ∞° na tabela gerada representa **ausência de cruzamento de 0 dB** (MF clássica não definida); a robustez em módulo é 1,94 dB (P) e 1,60 dB (PD). "N/A": métrica não aplicável
 porque a malha fechada é instável.
 
 ## Modelo linear, sem restrições
@@ -36,7 +36,7 @@ modelo linear contínuo, pois a margem não se define para o sistema saturado.
 
 - **P**: P discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MG = ∞.
 - **PI**: PI discreto com Ts = 0,1 s; L_s saturado em [300, 1.200] e arredondado para inteiro; integração condicional (anti-windup)
-- **PD**: PD discreto com Ts = 0,1 s e derivada filtrada (Euler regressivo); L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MF = ∞: |L(jω)| < 1 em toda frequência (sem cruzamento de 0 dB)
+- **PD**: PD discreto com Ts = 0,1 s e derivada filtrada (Euler regressivo); L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. Sem cruzamento de 0 dB (|L(jω)| < 1 em toda frequência); MF clássica não definida, margem de módulo = 1,60 dB
 - **PID**: PID discreto, Ts = 0,1 s; derivada filtrada por Euler regressivo, integração condicional anti-windup; L_s saturado em [300, 1.200] e arredondado para inteiro.
 
 ## Polos de malha fechada

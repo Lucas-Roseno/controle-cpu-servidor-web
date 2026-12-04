@@ -84,9 +84,7 @@ As metas comuns são subida 10–90% `≤8 s`, acomodação em 2% `≤18 s`, sob
 
 ## P
 
-`C_P(s)=20 req/pp` produz polos `−0,417±j0,356 s⁻¹`; a malha é estável e `|L(jω)|≤0,8<1`, logo não há cruzamento de 0 dB (MG infinita e MF indefinida). No cenário discreto, subida `4,21 s`, acomodação `10,29 s` e sobressinal `2,62%` parecem bons, mas a CPU fica perto de `51,12%`: erro `13,88 pp`, que viola a meta. O limite solicitado fica entre 418 e 800 requisições; a perturbação só é atenuada pelo fator `1/(1+0,04K)=0,556`.
-
-![Bode da malha aberta compensada com P.](../figures/p/bode_p.png){width=68%}
+`C_P(s)=20 req/pp` produz polos `−0,417±j0,356 s⁻¹`; a malha é estável e `|L(jω)|≤0,8<1`, logo **não há cruzamento de 0 dB**. A MF clássica não está definida; a **margem de módulo** é `1 − 0,8 = 0,20`, equivalente a `1,94 dB` de folga. MG permanece infinita. No cenário discreto, subida `4,21 s`, acomodação `10,29 s` e sobressinal `2,62%` parecem bons, mas a CPU fica perto de `51,12%`: erro `13,88 pp`, que viola a meta. O limite solicitado fica entre 418 e 800 requisições; a perturbação só é atenuada pelo fator `1/(1+0,04K)=0,556`.
 
 ![Resposta do controlador P.](../figures/p/resposta_p.png){width=78%}
 
@@ -141,7 +139,7 @@ $$C_{PID}(s)=26+\frac{7{,}2}{s}+\frac{10s}{1{,}25s+1}
 $$\Delta_{PID}(s)=7{,}5s^4+12{,}25s^3+7{,}95s^2+2{,}4s+0{,}288,\qquad
 T_{PID}(s)=\frac{1{,}7s^2+1{,}4s+0{,}288}{\Delta_{PID}(s)}.$$
 
-Com o filtro, os polos efetivos da malha são `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira coluna de Routh (`7,5; 12,25; 6,48; 1,86; 0,288`) é positiva. O filtro é lento porque o atuador não admite um salto maior, por isso os polos filtrados diferem dos ideais e o desempenho é aferido por simulação. O Bode dá MF `70,7°` e MG infinita. Na simulação restrita: subida `5,41 s`, acomodação `8,20 s`, sobressinal `1,85%`, limite entre 654 e 1.146 e recuperação em `7,13 s`.
+Os polos de malha fechada são dois pares complexos conjugados: `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira coluna de Routh (`7,5; 12,25; 6,48; 1,86; 0,288`) é positiva. O filtro é lento porque o atuador não admite um salto maior, por isso os polos filtrados diferem dos ideais e o desempenho é aferido por simulação. O Bode dá MF `70,7°` e MG infinita. Na simulação restrita: subida `5,41 s`, acomodação `8,20 s`, sobressinal `1,85%`, limite entre 654 e 1.146 e recuperação em `7,13 s`.
 
 ![LGR do PID filtrado.](../figures/pid/lgr_pid.png){width=66%}
 

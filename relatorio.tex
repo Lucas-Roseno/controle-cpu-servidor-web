@@ -1,0 +1,279 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Modelagem e Controle da Utiliza\c{c}\~{a}o de CPU em um Servidor Web}
+
+\author{
+\IEEEauthorblockN{Jo\~{a}o Marcelo Gon\c{c}alves Lisboa, Lucas Roseno, Ahmed, Lu\'{\i}s Fernando e Arthur Santana}
+\IEEEauthorblockA{\textit{Engenharia da Computa\c{c}\~{a}o} \\
+\textit{CEFET-MG Campus V}\\
+Divin\'{o}polis, Brasil \\
+joao.lisboa@aluno.cefetmg.br}
+}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho apresenta a modelagem e o controle da utiliza\c{c}\~{a}o de CPU em um servidor web, cujo limite de concorr\^{e}ncia \'{e} ajustado dinamicamente para rastrear uma refer\^{e}ncia de uso de 65\%. A planta foi deduzida a partir das din\^{a}micas de admiss\~{a}o de requisi\c{c}\~{o}es e de resposta de CPU, resultando na fun\c{c}\~{a}o de transfer\^{e}ncia $G(s) = 0{,}04/(6s^2 + 5s + 1)$, superamortecida, com p\'{o}los em $-1/2$ e $-1/3$~s$^{-1}$. Foram projetados e comparados quatro controladores --- P, PI, PD e PID filtrado --- considerando restri\c{c}\~{o}es de atua\c{c}\~{a}o ($300 \le L_s \le 1.200$ requisi\c{c}\~{o}es), perturba\c{c}\~{a}o aditiva na sa\'{\i}da e discretiza\c{c}\~{a}o com $T_s = 0{,}1$~s. Um teorema de rapidez m\'{a}xima demonstra que, para o atuador adotado, nenhum controlador acomoda em 2\% antes de 5{,}85~s. O PI com integra\c{c}\~{a}o condicional ($K_p = 24$, $K_i = 6{,}4$) foi selecionado como melhor compromisso: acomoda\c{c}\~{a}o de 8{,}55~s, sobressinal de 1{,}47\% e erro de refer\^{e}ncia nulo, com margem de fase de 69{,}6$^\circ$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+controle de CPU, servidor web, PID, aloca\c{c}\~{a}o de p\'{o}los, anti-windup, satura\c{c}\~{a}o
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introdu\c{c}\~{a}o}
+% =====================================================================
+
+A gest\~{a}o da utiliza\c{c}\~{a}o de CPU em servidores web \'{e} um problema cl\'{a}ssico de controle: o limite de concorr\^{e}ncia (n\'{u}mero m\'{a}ximo de requisi\c{c}\~{o}es simult\^{a}neas) determina diretamente a carga de processamento, mas a rela\c{c}\~{a}o entre esses dois sinais possui dois atrasos de primeira ordem associados \`{a} admiss\~{a}o e ao processamento das requisi\c{c}\~{o}es~\cite{hellerstein2004}. Operar o servidor longe da satura\c{c}\~{a}o preserva lat\^{e}ncia e previne colapso em picos de carga; operar muito abaixo subutiliza recursos.
+
+Este trabalho atende ao Tema 4 da disciplina Teoria de Controle, cujo objetivo \'{e} projetar e comparar controladores P, PI, PD e PID que ajustem o limite de concorr\^{e}ncia $L_s \in [300,\,1200]$ requisi\c{c}\~{o}es para manter a CPU em uma refer\^{e}ncia de 65\% a partir do ponto de opera\c{c}\~{a}o nominal (300 requisi\c{c}\~{o}es, 40\% de CPU). A refer\^{e}ncia incremental \'{e} $r = 25$ pontos percentuais (pp) e uma perturba\c{c}\~{a}o aditiva na sa\'{\i}da de $+8$~pp \'{e} aplicada em $t = 45$~s. Os par\^{a}metros s\~{a}o \textbf{hipot\'{e}ticos e did\'{a}ticos}, n\~{a}o derivados de medi\c{c}\~{o}es em servidor real.
+
+As contribui\c{c}\~{o}es do trabalho s\~{a}o: (i)~a dedu\c{c}\~{a}o da fun\c{c}\~{a}o de transfer\^{e}ncia da planta; (ii)~a prova de que o controlador proporcional n\~{a}o consegue simultaneamente satisfazer precis\~{a}o e sobressinal; (iii)~o projeto por aloca\c{c}\~{a}o de p\'{o}los dos controladores PI, PD e PID filtrado; (iv)~a demonstra\c{c}\~{a}o anal\'{\i}tica de um limite f\'{\i}sico de rapidez imposto pela satura\c{c}\~{a}o do atuador; e (v)~a compara\c{c}\~{a}o num\'{e}rica dos quatro controladores no modelo linear e no modelo restrito.
+
+% =====================================================================
+\section{Fundamenta\c{c}\~{a}o Te\'{o}rica}
+% =====================================================================
+
+\subsection{Fun\c{c}\~{a}o de Transfer\^{e}ncia da Planta}
+
+Definindo $u$ como incremento solicitado do limite (req), $x$ como incremento admitido (req), $y$ como varia\c{c}\~{a}o da CPU causada pela planta (pp), $d$ como perturba\c{c}\~{a}o (pp) e $z = y + d$ como vari\'{a}vel medida (pp), as duas etapas da planta s\~{a}o modeladas por:
+\begin{align}
+2\,\dot{x} + x &= u, \label{eq:admissao}\\
+3\,\dot{y} + y &= 0{,}04\,x. \label{eq:cpu}
+\end{align}
+Eliminando $x$, obt\'{e}m-se $6\ddot{y} + 5\dot{y} + y = 0{,}04\,u$ e, com condi\c{c}\~{o}es iniciais nulas,
+\begin{equation}
+G(s) = \frac{Y(s)}{U(s)} = \frac{0{,}04}{(2s+1)(3s+1)} = \frac{0{,}04}{6s^2 + 5s + 1}.
+\label{eq:planta}
+\end{equation}
+Os p\'{o}los s\~{a}o $s_1 = -1/2$ e $s_2 = -1/3$~s$^{-1}$, com $\omega_n = 1/\sqrt{6} \approx 0{,}4082$~rad/s, amortecimento $\zeta = 5\sqrt{6}/12 \approx 1{,}0206$ (superamortecido) e ganho est\'{a}tico $G(0) = 0{,}04$~pp/req. A resposta ao degrau de amplitude $U_0$ \'{e}:
+\begin{equation}
+y(t) = 0{,}04\,U_0\,\left[1 + 2\,e^{-t/2} - 3\,e^{-t/3}\right].
+\label{eq:degrau}
+\end{equation}
+
+\subsection{Controle por Aloca\c{c}\~{a}o de P\'{o}los}
+
+Dada uma equa\c{c}\~{a}o caracter\'{\i}stica desejada $\Delta_d(s)$, a aloca\c{c}\~{a}o de p\'{o}los determina os ganhos do controlador igualando coeficiente a coeficiente de $\Delta_d(s)$ ao polin\^{o}mio caracter\'{\i}stico da malha fechada~\cite{ogata2010}. Para controladores com integrador (PI e PID), o teorema do valor final garante erro nulo a degraus de refer\^{e}ncia e rejei\c{c}\~{a}o assint\'{o}tica de perturba\c{c}\~{o}es aditivas constantes.
+
+\subsection{Anti-Windup por Integra\c{c}\~{a}o Condicional}
+
+Quando o atuador satura, o estado integral pode crescer indefinidamente (fen\^{o}meno de \emph{windup}), causando sobressinal e atraso de recupera\c{c}\~{a}o. A \emph{integra\c{c}\~{a}o condicional} (\emph{clamping}) congela a integral quando o comando est\'{a} saturado \textit{e} o erro empurraria o estado para a satura\c{c}\~{a}o~\cite{astrom2006}:
+\begin{equation}
+\dot{\xi} =
+\begin{cases}
+e, & L_s \in (L_{\min},\, L_{\max}) \text{ ou } e \cdot \mathrm{sgn}(L_s - L_{\text{sat}}) < 0, \\
+0, & \text{caso contr\'{a}rio.}
+\end{cases}
+\label{eq:antiwindup}
+\end{equation}
+
+\subsection{Teorema da Rapidez M\'{a}xima}
+
+A resposta impulsiva da planta \eqref{eq:planta} \'{e} $g(t) = 0{,}04\,(e^{-t/3} - e^{-t/2}) \ge 0$. Pela convolu\c{c}\~{a}o, qualquer sinal admiss\'{\i}vel $0 \le u(\tau) \le 900$ produz:
+\begin{equation}
+y(t) = \int_0^t g(t-\tau)\,u(\tau)\,d\tau \le 900 \int_0^t g(s)\,ds,
+\label{eq:conv}
+\end{equation}
+donde:
+\begin{equation}
+\boxed{\;y(t) \le 36\,\left[1 + 2\,e^{-t/2} - 3\,e^{-t/3}\right], \quad t \ge 0.\;}
+\label{eq:teorema}
+\end{equation}
+
+% =====================================================================
+\section{Metodologia}
+% =====================================================================
+
+\subsection{Diagrama de Blocos}
+
+A malha de controle \'{e} representada na Fig.~\ref{fig:blocos}, com a perturba\c{c}\~{a}o $d(t)$ \textbf{explicitamente somada \`{a} sa\'{\i}da} da planta (pos-planta), em conformidade com o item 23 do enunciado.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/diagrama_blocos.png}
+\caption{Diagrama de blocos da malha fechada.}
+\label{fig:blocos}
+\end{figure}
+
+\subsection{Cen\'{a}rios de Simula\c{c}\~{a}o}
+
+Cada controlador foi avaliado em dois cen\'{a}rios: (i)~\textbf{linear sem restri\c{c}\~{o}es}, com $u \in \mathbb{R}$; e (ii)~\textbf{restrito}, com $L_s = \mathrm{round}(\mathrm{sat}(L_0 + u,\, 300,\, 1200))$, $T_s = 0{,}1$~s e \emph{anti-windup} por integra\c{c}\~{a}o condicional nos controladores com termo integral.
+
+\subsection{M\'{e}tricas}
+
+Tempo de subida $t_r$ (10--90\% do valor final da pr\'{o}pria malha), tempo de acomoda\c{c}\~{a}o $t_s$ em 2\% do valor final, sobressinal $M_p$, erro em regime contra a refer\^{e}ncia de 65\%, margem de fase MF, margem de ganho MG e limite m\'{a}ximo solicitado $L_s^{\max}$. As m\'{e}tricas transit\'{o}rias s\~{a}o avaliadas antes da perturba\c{c}\~{a}o ($t < 45$~s).
+
+% =====================================================================
+\section{An\'{a}lise do Controlador Proporcional}
+% =====================================================================
+
+Com $C(s) = K$, a equa\c{c}\~{a}o caracter\'{\i}stica \'{e} $\Delta_P(s) = 6s^2 + 5s + (1 + 0{,}04K)$. O crit\'{e}rio de Routh-Hurwitz garante estabilidade para todo $K > -25$, isto \'{e}, para qualquer ganho f\'{\i}sico. Para $K \ge 1{,}0417$, a malha \'{e} subamortecida com parte real fixa em $-5/12$~s$^{-1}$ e:
+\begin{equation}
+\omega_n(K) = \sqrt{\frac{1 + 0{,}04K}{6}}, \quad \zeta(K) = \frac{5}{12\,\omega_n(K)}.
+\label{eq:omega_zeta}
+\end{equation}
+
+A Tabela~\ref{tab:lgr} mostra o lugar das ra\'{\i}zes para valores selecionados de $K$.
+
+\begin{table}[htbp]
+\caption{P\'{o}los da malha fechada em fun\c{c}\~{a}o de $K$}
+\label{tab:lgr}
+\centering
+\begin{tabular}{@{}rccrr@{}}
+\toprule
+$K$ & P\'{o}los de MF (s$^{-1}$) & $\omega_n$ & $\zeta$ & $e_\infty$ (pp) \\
+\midrule
+0{,}5    & $-0{,}477;\,-0{,}357$       & 0{,}412 & 1{,}011 & 24{,}51 \\
+1{,}0417 & $-0{,}417$ (duplo)          & 0{,}417 & 1{,}000 & 24{,}00 \\
+5        & $-0{,}417 \pm j0{,}162$     & 0{,}447 & 0{,}932 & 20{,}83 \\
+20       & $-0{,}417 \pm j0{,}356$     & 0{,}548 & 0{,}761 & 13{,}89 \\
+100      & $-0{,}417 \pm j0{,}8122$    & 0{,}9129 & 0{,}4564 & 5{,}00 \\
+600      & $-0{,}417 \pm j1{,}998$     & 2{,}041 & 0{,}204 & 1{,}00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lema de Incompatibilidade}
+
+Para $r = 25$~pp, o erro em regime \'{e} $e_\infty = 25/(1 + 0{,}04K)$. A condi\c{c}\~{a}o $M_p \le 10\%$ equivale a $\zeta \ge 0{,}5912$, que exige $K \le 49{,}52$. A condi\c{c}\~{a}o $e_\infty \le 1$~pp exige $K \ge 600$. As duas faixas \textbf{n\~{a}o se intersectam}: o controlador proporcional n\~{a}o atende simultaneamente precis\~{a}o e sobressinal, motivando o uso de a\c{c}\~{a}o integral.
+
+% =====================================================================
+\section{Projeto dos Controladores}
+% =====================================================================
+
+\subsection{Controlador PI}
+
+Com $C_{PI}(s) = K_p + K_i/s$, a equa\c{c}\~{a}o caracter\'{\i}stica da malha fechada \'{e}:
+\begin{equation}
+\Delta_{PI}(s) = 6s^3 + 5s^2 + (1 + 0{,}04K_p)\,s + 0{,}04K_i.
+\end{equation}
+Como o coeficiente de $s^2$ \'{e} estruturalmente fixado em 5, a soma dos tr\^{e}s p\'{o}los de malha fechada \'{e} invariante em $-5/6$~s$^{-1}$. Alocando p\'{o}los na forma $(s + p_3)(s^2 + 2\sigma s + \omega_n^2)$ com $p_3 = 5/6 - 2\sigma$:
+\begin{align}
+K_p &= \frac{6(\omega_n^2 + 2\sigma p_3) - 1}{0{,}04}, \label{eq:kp_pi}\\
+K_i &= \frac{6\,\omega_n^2\,p_3}{0{,}04}. \label{eq:ki_pi}
+\end{align}
+Escolhendo $\sigma = 0{,}30$ e $\zeta = 0{,}7$ ($p_3 = 0{,}233$) obt\^{e}m-se $K_p = 23{,}55$ e $K_i = 6{,}429$, arredondados para $K_p = 24$ e $K_i = 6{,}4$. Os p\'{o}los de MF ficam em $-0{,}304 \pm j0{,}312$ e $-0{,}225$~s$^{-1}$; o zero do PI em $-K_i/K_p = -0{,}267$ est\'{a} pr\'{o}ximo do p\'{o}lo real lento, reduzindo sua contribui\c{c}\~{a}o no transit\'{o}rio.
+
+\subsection{Controlador PD Filtrado}
+
+O PD ideal \'{e} impr\'{o}prio. Adotou-se filtro de primeira ordem:
+\begin{equation}
+C_{PD}(s) = K_p\left(1 + \frac{T_d\,s}{T_f\,s + 1}\right) = \frac{12\,(3s + 1)}{1{,}5\,s + 1},
+\label{eq:pd}
+\end{equation}
+com $K_p = 12$, $T_d = T_f = 1{,}5$~s e $N = T_d/T_f = 1$. O fator $(3s + 1)$ cancela o p\'{o}lo lento $-1/3$ da planta, resultando em malha reduzida de segunda ordem com $\omega_n = 0{,}7024$~rad/s e $\zeta = 0{,}8305$.
+
+\textbf{Observa\c{c}\~{a}o cr\'{\i}tica.} O cancelamento do p\'{o}lo mais lento \'{e} fr\'{a}gil: qualquer desvio param\'{e}trico ($\tau_2 \ne 3$~s) deixa um res\'{\i}duo lento, e o modo cancelado em $T(s)$ permanece observ\'{a}vel em respostas a condi\c{c}\~{o}es iniciais n\~{a}o-nulas da planta. Textos cl\'{a}ssicos~\cite{ogata2010, franklin2015} recomendam cancelar p\'{o}los r\'{a}pidos ou evitar cancelamento exato.
+
+Sem a\c{c}\~{a}o integral, $e_\infty = 16{,}88$~pp, violando a meta de precis\~{a}o.
+
+\subsection{Controlador PID Filtrado}
+
+A equa\c{c}\~{a}o caracter\'{\i}stica com filtro ideal ($T_f = 0$) \'{e} $6s^3 + (5 + 0{,}04K_d)s^2 + (1 + 0{,}04K_p)s + 0{,}04K_i$. Como $K_d$ altera o coeficiente de $s^2$, a soma dos p\'{o}los n\~{a}o \'{e} estruturalmente fixa. Alocando quatro p\'{o}los $(s + p_3)(s^2 + 2\sigma s + \omega_n^2)$:
+\begin{align}
+K_d &= \frac{6(2\sigma + p_3) - 5}{0{,}04}, \\
+K_p &= \frac{6(\omega_n^2 + 2\sigma p_3) - 1}{0{,}04}, \\
+K_i &= \frac{6\,\omega_n^2\,p_3}{0{,}04}.
+\end{align}
+Com $\sigma = p_3 = 0{,}30$ e $\omega_n = 0{,}40$, resultam exatamente $K_d = 10$, $K_p = 26$ e $K_i = 7{,}2$. O filtro $T_f$ \'{e} dimensionado pela restri\c{c}\~{a}o do salto inicial do comando, $25\,C(\infty) \le 900 \Rightarrow C(\infty) = K_p + K_d/T_f \le 36$. Adotando $C(\infty) = 34$, $T_f = 1{,}25$~s, obt\'{e}m-se:
+\begin{equation}
+C_{PID}(s) = \frac{42{,}5\,s^2 + 35\,s + 7{,}2}{1{,}25\,s^2 + s}.
+\label{eq:pid}
+\end{equation}
+
+Os p\'{o}los da malha filtrada s\~{a}o dois pares \textbf{complexos conjugados}: $-0{,}450 \pm j0{,}194$ e $-0{,}367 \pm j0{,}160$~s$^{-1}$.
+
+% =====================================================================
+\section{Resultados e Discuss\~{a}o}
+% =====================================================================
+
+\subsection{Limite F\'{\i}sico de Rapidez}
+
+Da desigualdade \eqref{eq:teorema}, a faixa de $\pm2\%$ ($y \ge 24{,}5$~pp) s\'{o} pode ser alcan\c{c}ada para $t \ge 5{,}85$~s, e o crit\'{e}rio de 90\% ($y \ge 22{,}5$~pp) para $t \ge 5{,}26$~s. Trata-se de \textbf{limite fundamental} do atuador: nenhum controlador que respeite $u \le 900$ \'{e} capaz de acomodar antes desse instante.
+
+\subsection{Margens de Estabilidade}
+
+A Tabela~\ref{tab:margens} apresenta as margens da malha aberta compensada. Para o P e o PD, a magnitude $|L(j\omega)|$ n\~{a}o cruza 0~dB em frequ\^{e}ncia alguma: a margem de fase cl\'{a}ssica n\~{a}o est\'{a} definida, e a robustez \'{e} melhor expressa pela \emph{margem de m\'{o}dulo} $1 - \|L\|_\infty$.
+
+\begin{table}[htbp]
+\caption{Margens dos controladores projetados}
+\label{tab:margens}
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Controlador & MG & MF (ou margem de m\'{o}dulo) \\
+\midrule
+P   & $\infty$ & sem cruzamento de 0~dB (1{,}94~dB) \\
+PI  & $\infty$ & 69{,}6$^\circ$ em $\omega_c = 0{,}250$~rad/s \\
+PD  & $\infty$ & sem cruzamento de 0~dB (1{,}60~dB) \\
+PID & $\infty$ & 70{,}7$^\circ$ em $\omega_c = 0{,}267$~rad/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compara\c{c}\~{a}o Num\'{e}rica}
+
+A Tabela~\ref{tab:comparacao} resume as m\'{e}tricas de desempenho no modelo linear e no modelo restrito.
+
+\begin{table}[htbp]
+\caption{Compara\c{c}\~{a}o dos quatro controladores (modelo restrito, $T_s = 0{,}1$~s)}
+\label{tab:comparacao}
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Ctrl & $t_r$ (s) & $t_s$ (s) & $M_p$ (\%) & Erro (pp) & $L_s^{\max}$ \\
+\midrule
+P   & 4{,}21 & 10{,}29 & 2{,}62 & 13{,}88 & 800 \\
+PI  & 5{,}65 & 8{,}55  & 1{,}47 & $\approx 0$ & 1.076 \\
+PD  & 3{,}66 & 5{,}65  & 1{,}03 & 16{,}88 & 881 \\
+PID & 5{,}41 & 8{,}20  & 1{,}85 & $\approx 0$ & 1.146 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resposta \`{a} Perturba\c{c}\~{a}o}
+
+Como $d$ \'{e} somada \`{a} sa\'{\i}da, todos os controladores sofrem o mesmo salto instant\^{a}neo de $+8$~pp em $t = 45$~s, pois $S(\infty) = 1$. Controladores com a\c{c}\~{a}o integral (PI e PID) satisfazem $S(0) = 0$ e recuperam a faixa de $65 \pm 0{,}5$~pp em $\approx 7$~s; P e PD atenuam apenas pelo fator est\'{a}tico $1/(1 + 0{,}04K_p)$ e n\~{a}o retornam.
+
+\textbf{Observa\c{c}\~{a}o sobre o erro p\'{o}s-perturba\c{c}\~{a}o.} Para o P com $K_p = 20$, o erro de regime \emph{diminui} de 13{,}88~pp para 9{,}44~pp ap\'{o}s a perturba\c{c}\~{a}o positiva. Essa redu\c{c}\~{a}o aparente \textbf{n\~{a}o \'{e} m\'{e}rito do controlador}: resulta apenas da coincid\^{e}ncia de sinal entre o erro remanescente (CPU abaixo da refer\^{e}ncia) e a dire\c{c}\~{a}o da perturba\c{c}\~{a}o. Uma perturba\c{c}\~{a}o negativa de igual magnitude \emph{aumentaria} o erro para 18{,}33~pp.
+
+\subsection{Discuss\~{a}o}
+
+A derivada n\~{a}o traz ganho relevante nesta planta. Com $0 \le u \le 900$, o Teorema de Rapidez M\'{a}xima limita $t_s \ge 5{,}85$~s; o equil\'{\i}brio em 65\% j\'{a} consome 625 das 900 requisi\c{c}\~{o}es dispon\'{\i}veis, e a restri\c{c}\~{a}o $C(\infty) \le 36$ limita o avan\c{c}o de fase da parte derivativa a $\varphi_{\max} = \arcsin(N/(N+2)) \le 9{,}3^\circ$ para $K_p = 26$. Varreduras com p\'{o}los ideais mais r\'{a}pidos levam $L_s$ acima de 1.200~req, e com satura\c{c}\~{a}o a acomoda\c{c}\~{a}o \emph{piora} (9{,}5--11{,}7~s).
+
+O PID adotado fica praticamente empatado com o PI: ganha 0{,}35~s na acomoda\c{c}\~{a}o e 0{,}41~s na recupera\c{c}\~{a}o, mas tem sobressinal 1{,}85\% contra 1{,}47\%, 70 req a menos de folga de atua\c{c}\~{a}o, cerca de 40\% mais ru\'{\i}do no comando (com $\sigma_{\text{ru\'{\i}do}} = 0{,}2$~pp hipot\'{e}tico) e dois par\^{a}metros a mais ($K_d$, $T_f$). A viabilidade de implementa\c{c}\~{a}o pesa a favor do PI: menos estados, sem filtro derivativo, menor sensibilidade a ru\'{\i}do.
+
+% =====================================================================
+\section{Conclus\~{a}o}
+% =====================================================================
+
+Este trabalho modelou a din\^{a}mica entre limite de concorr\^{e}ncia e utiliza\c{c}\~{a}o de CPU como uma planta de segunda ordem superamortecida $G(s) = 0{,}04/(6s^2 + 5s + 1)$, e projetou quatro controladores pelas t\'{e}cnicas cl\'{a}ssicas de lugar das ra\'{\i}zes e aloca\c{c}\~{a}o de p\'{o}los. O lema de incompatibilidade demonstrou que o controlador proporcional n\~{a}o atende simultaneamente \`{a}s metas de precis\~{a}o e sobressinal, enquanto o teorema de rapidez m\'{a}xima estabeleceu um limite f\'{\i}sico de 5{,}85~s para a acomoda\c{c}\~{a}o em 2\% com o atuador adotado.
+
+O \textbf{PI com integra\c{c}\~{a}o condicional} ($K_p = 24$, $K_i = 6{,}4$) foi selecionado como melhor compromisso para o modelo did\'{a}tico nominal: acomoda\c{c}\~{a}o de 8{,}55~s, sobressinal de 1{,}47\%, erro de refer\^{e}ncia nulo, margem de fase de 69{,}6$^\circ$ e limite m\'{a}ximo solicitado de 1.076 requisi\c{c}\~{o}es. O PID adotado tamb\'{e}m atende aos requisitos, mas sem ganho pr\'{a}tico relevante em rela\c{c}\~{a}o ao PI, dada a restri\c{c}\~{a}o estrutural do atuador. P e PD, por carecerem de a\c{c}\~{a}o integral, falham no erro de regime.
+
+As conclus\~{o}es valem apenas para o cen\'{a}rio did\'{a}tico simulado. Como trabalhos futuros, prop\~{o}em-se a identifica\c{c}\~{a}o experimental em servidor real, a inclus\~{a}o de atraso de medi\c{c}\~{a}o e ru\'{\i}do de sensor, a an\'{a}lise de robustez param\'{e}trica (Monte-Carlo para PI, PD e PID) e a compara\c{c}\~{a}o entre discretiza\c{c}\~{a}o por Euler e Tustin.
+
+\begin{thebibliography}{00}
+\bibitem{hellerstein2004} J. L. Hellerstein, Y. Diao, S. Parekh e D. M. Tilbury, \emph{Feedback Control of Computing Systems}, Hoboken, NJ: Wiley-IEEE Press, 2004.
+\bibitem{ogata2010} K. Ogata, \emph{Modern Control Engineering}, 5th~ed. Upper Saddle River, NJ: Prentice Hall, 2010.
+\bibitem{astrom2006} K. J. \r{A}str\"{o}m e T. H\"{a}gglund, \emph{Advanced PID Control}, Research Triangle Park, NC: ISA, 2006.
+\bibitem{franklin2015} G. F. Franklin, J. D. Powell e A. Emami-Naeini, \emph{Feedback Control of Dynamic Systems}, 7th~ed. Upper Saddle River, NJ: Pearson, 2015.
+\bibitem{dorf2017} R. C. Dorf e R. H. Bishop, \emph{Modern Control Systems}, 13th~ed. Upper Saddle River, NJ: Pearson, 2017.
+\end{thebibliography}
+
+\end{document}
