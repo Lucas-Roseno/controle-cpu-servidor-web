@@ -21,6 +21,8 @@ No Windows e no macOS, o Python oficial já traz o tkinter e a janela abre sem i
 
 **Teclas durante a simulação:** espaço pausa e continua · `R` reinicia · `+` e `−` dobram ou reduzem pela metade a velocidade · `C` alterna PI/PID · `A` liga ou desliga o anti-windup · `1`, `2` e `3` trocam o cenário. Trocar controlador, anti-windup ou cenário reinicia a simulação.
 
+Para encerrar, feche a janela ou pressione `Ctrl+C` no terminal. A animação é interrompida e a janela fecha sem mostrar traceback.
+
 **Sem janela (reserva para a apresentação):**
 
 ```bash
