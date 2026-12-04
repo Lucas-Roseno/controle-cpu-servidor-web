@@ -90,6 +90,22 @@ def test_interface_monta_e_avanca_em_tempo_continuo(tmp_path):
     assert app.sim.ultimo.t == pytest.approx(60.0)
 
 
+def test_valores_dos_ganhos_cabem_ao_redimensionar_janela():
+    app = Interface(CENARIOS["nominal"], CONTROLADORES["pi"])
+    for slider, value in ((app.sl_kp, 39.5), (app.sl_ki, 14.5), (app.sl_kd, 20.5)):
+        slider.set_val(value)
+
+    largura = 600
+    app.fig.set_size_inches(largura / app.fig.dpi, largura * 9 / 16 / app.fig.dpi)
+    app.fig.canvas.draw()
+    renderer = app.fig.canvas.get_renderer()
+    for slider in (app.sl_kp, app.sl_ki, app.sl_kd):
+        valor = slider.valtext.get_window_extent(renderer)
+        assert valor.x0 >= slider.ax.bbox.x1
+        assert valor.x1 <= app.fig.bbox.x1
+
+
+
 def test_ctrl_c_fecha_janela_sem_keyboard_interrupt(monkeypatch):
     app = Interface(CENARIOS["nominal"], CONTROLADORES["pi"])
     sinal_anterior = signal.getsignal(signal.SIGINT)
