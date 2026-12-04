@@ -54,7 +54,7 @@ A primeira coluna de Routh é `6, 5, 1+0,04K`. A malha é assintoticamente está
 | 1,0417 | −0,417 (duplo) | 0,417 | 1,000 | crítico | 24,00 |
 | 5 | −0,417 ± j0,162 | 0,447 | 0,932 | subamortecido | 20,83 |
 | 20 | −0,417 ± j0,356 | 0,548 | 0,761 | subamortecido | 13,89 |
-| 100 | −0,417 ± j0,823 | 0,924 | 0,451 | subamortecido | 5,00 |
+| 100 | −0,417 ± j0,8122 | 0,9129 | 0,4564 | subamortecido | 5,00 |
 | 600 | −0,417 ± j1,998 | 2,041 | 0,204 | muito subamortecido | 1,00 |
 
 ![LGR do sistema proporcional.](../figures/p/lgr_p.png){width=72%}
@@ -69,7 +69,7 @@ As metas comuns são subida 10–90% `≤8 s`, acomodação em 2% `≤18 s`, sob
 
 ## P
 
-`C_P(s)=20 req/pp` produz polos `−0,417±j0,356 s⁻¹`; a malha é estável e `|L(jω)|≤0,8<1`, logo não há cruzamento de 0 dB (MG e MF infinitas). No cenário discreto, subida `4,21 s`, acomodação `10,29 s` e sobressinal `2,62%` parecem bons, mas a CPU fica perto de `51,12%`: erro `13,88 pp`, que viola a meta. O limite solicitado fica entre 418 e 800 requisições; a perturbação só é atenuada pelo fator `1/(1+0,04K)=0,556`.
+`C_P(s)=20 req/pp` produz polos `−0,417±j0,356 s⁻¹`; a malha é estável e `|L(jω)|≤0,8<1`, logo **não há cruzamento de 0 dB**. A MF clássica não está definida; a **margem de módulo** é `1 − 0,8 = 0,20`, equivalente a `1,94 dB` de folga. MG permanece infinita. No cenário discreto, subida `4,21 s`, acomodação `10,29 s` e sobressinal `2,62%` parecem bons, mas a CPU fica perto de `51,12%`: erro `13,88 pp`, que viola a meta. O limite solicitado fica entre 418 e 800 requisições; a perturbação só é atenuada pelo fator `1/(1+0,04K)=0,556`.
 
 ![Resposta do controlador P.](../figures/p/resposta_p.png){width=78%}
 
@@ -100,7 +100,7 @@ $$C_{PD}(s)=12\left(1+\frac{1{,}5s}{1{,}5s+1}\right)
 =\frac{12(3s+1)}{1{,}5s+1},\qquad
 T_{PD}(s)=\frac{0{,}48}{3s^2+3{,}5s+1{,}48},$$
 
-após o cancelamento exato do fator `3s+1` na transferência da referência. A malha fechada é estável, sem cruzamento de 0 dB; a resposta restrita tem subida `3,66 s`, acomodação `5,65 s`, sobressinal `1,03%` e limite máximo 881. Contudo, sem integral o erro de referência fica em `16,88 pp`, violando a precisão. Manter o comando linear na faixa exige `Kp(1+N)≤36` e, após a perturbação, `N<2,125`; erro de 1 pp exigiria `Kp≥600`. Veja a análise completa em `docs/controladores/pd.md`.
+após o cancelamento exato do fator `3s+1` na transferência da referência. A malha fechada é estável, sem cruzamento de 0 dB (MF clássica não definida; margem de módulo = `1,60 dB`); a resposta restrita tem subida `3,66 s`, acomodação `5,65 s`, sobressinal `1,03%` e limite máximo 881. Contudo, sem integral o erro de referência fica em `16,88 pp`, violando a precisão. Manter o comando linear na faixa exige `Kp(1+N)≤36` e, após a perturbação, `N<2,125`; erro de 1 pp exigiria `Kp≥600`. Veja a análise completa em `docs/controladores/pd.md`.
 
 ![LGR da malha compensada com PD filtrado.](../figures/pd/lgr_pd.png){width=67%}
 
@@ -124,7 +124,7 @@ $$C_{PID}(s)=26+\frac{7{,}2}{s}+\frac{10s}{1{,}25s+1}
 $$\Delta_{PID}(s)=7{,}5s^4+12{,}25s^3+7{,}95s^2+2{,}4s+0{,}288,\qquad
 T_{PID}(s)=\frac{1{,}7s^2+1{,}4s+0{,}288}{\Delta_{PID}(s)}.$$
 
-Os polos reais são `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira coluna de Routh (`7,5; 12,25; 6,48; 1,86; 0,288`) é positiva. O filtro é lento porque o atuador não admite um salto maior, por isso os polos filtrados diferem dos ideais e o desempenho é aferido por simulação. O Bode dá MF `70,7°` e MG infinita. Na simulação restrita: subida `5,41 s`, acomodação `8,20 s`, sobressinal `1,85%`, limite entre 654 e 1.146 e recuperação em `7,13 s`.
+Os polos de malha fechada são dois pares complexos conjugados: `−0,450±j0,194` e `−0,367±j0,160 s⁻¹`; a primeira coluna de Routh (`7,5; 12,25; 6,48; 1,86; 0,288`) é positiva. O filtro é lento porque o atuador não admite um salto maior, por isso os polos filtrados diferem dos ideais e o desempenho é aferido por simulação. O Bode dá MF `70,7°` e MG infinita. Na simulação restrita: subida `5,41 s`, acomodação `8,20 s`, sobressinal `1,85%`, limite entre 654 e 1.146 e recuperação em `7,13 s`.
 
 ![LGR do PID filtrado.](../figures/pid/lgr_pid.png){width=66%}
 
@@ -150,12 +150,12 @@ Todos os quatro projetos adotados são estáveis no modelo linear. Ganhos e marg
 
 | Controlador | Ganhos adotados | Margens: MG / MF |
 |:--|:--|:--|
-| P | `Kp=20` | ∞ / sem cruzamento de 0 dB |
+| P | `Kp=20` | ∞ / sem cruzamento de 0 dB (margem de módulo = 1,94 dB) |
 | PI | `Kp=24; Ki=6,4` | ∞ / 69,6° |
-| PD | `Kp=12; Td=1,5; Tf=1,5` | ∞ / sem cruzamento de 0 dB |
+| PD | `Kp=12; Td=1,5; Tf=1,5` | ∞ / sem cruzamento de 0 dB (margem de módulo = 1,60 dB) |
 | PID | `Kp=26; Ki=7,2; Kd=10; Tf=1,25` | ∞ / 70,7° |
 
-MG = ∞ indica ausência de cruzamento da fase em −180° em frequência finita. Para P e PD, a magnitude da malha não cruza 0 dB; a MF clássica fica indefinida, representada por ∞ na tabela gerada. As margens não são definidas para o sistema saturado e aparecem apenas como referência do projeto linear.
+MG = ∞ indica ausência de cruzamento da fase em −180° em frequência finita. Para P e PD, a magnitude da malha não cruza 0 dB; a MF clássica **não está definida**, e a robustez é melhor expressa pela **margem de módulo** `1 − ‖L‖∞` (1,94 dB para o P, 1,60 dB para o PD). As margens não são definidas para o sistema saturado e aparecem apenas como referência do projeto linear.
 
 Na simulação **linear sem restrições**:
 

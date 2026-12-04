@@ -62,6 +62,12 @@ Escolhe-se `Td + Tf = τ₂ = 3 s`, isto é, `Td = 3N/(N + 1)`. Resta `L(s) = 0,
 
 Para o adotado: `ωₙ = 0,7024 rad/s`, `ζ = 0,8305`, polos `−0,583 ± j0,391`. Como `T(s)` não tem zero, as fórmulas de 2ª ordem valem de fato: `Mp = 0,93%` (simulado: 0,92%), `tr ≈ 3,8 s` (3,68 s) e `ts ≈ 4/0,583 = 6,9 s` (5,71 s; a faixa de 2% é medida sobre o valor final).
 
+**Fragilidade do cancelamento (parecer docente §3.1).** O polo cancelado é o **mais lento** da planta — essa é, em geral, a pior escolha do ponto de vista de robustez. Três consequências:
+
+1. Qualquer desvio paramétrico (`τ₂` real ≠ 3 s) deixa um resíduo lento visível em respostas a perturbação e a condições iniciais não-nulas da planta.
+2. O modo `−1/3` desaparece de `T(s)` e de `S(s)` para entrada em `R` e `D`, mas permanece **observável em respostas a condições iniciais internas**: se o estado da planta não está em zero, o modo lento reaparece na saída.
+3. Textos clássicos (Ogata, Franklin et al.) recomendam cancelar o **polo rápido** ou usar ação derivativa sem cancelamento exato. Aqui o cancelamento foi aceito porque o modelo é didático e o projeto priorizou a redução direta da dinâmica da malha.
+
 ### 18.3 Escolha de N e Kp
 
 O comando tem dois saltos instantâneos, ambos de tamanho `C(∞)` vezes o salto do erro:
@@ -116,7 +122,7 @@ Com `Td = 1,5 s` e `N = 1` fixos, varia-se `Kp` de 0 a ∞ em `1 + Kp·0,04(3s +
 |L(0)| = 0,04Kp = 0,48  (−6,4 dB)
 ```
 
-O módulo é máximo em `ω = 0` e vale `0,48 < 1`: **não há cruzamento de 0 dB**, e a margem de fase não se define (`MF = ∞`, isto é, atende e). A fase só tende a −180° quando `ω → ∞`, então **MG = ∞**. O cruzamento de ganho só existiria com `Kp > 25`, fora de f. A baixa frequência é plana, com ganho DC finito: é a assinatura do erro de regime não nulo. Na tabela do item 25, a MF aparece como `∞°`.
+O módulo é máximo em `ω = 0` e vale `0,48 < 1`: **não há cruzamento de 0 dB**, e a margem de fase clássica **não está definida** (não existe ωc). A robustez em módulo é dada pela **margem de módulo** `1 − ‖L‖∞ = 1 − 0,48 = 0,52`, equivalente a `20·log₁₀(1/0,48) ≈ 1,60 dB` de folga antes do primeiro cruzamento de 0 dB (requisito e atendido, pois não há cruzamento). A fase só tende a −180° quando `ω → ∞`, então **MG = ∞**. O cruzamento de ganho só existiria com `Kp > 25`, fora de f. A baixa frequência é plana, com ganho DC finito: é a assinatura do erro de regime não nulo. Na tabela do item 25, consta "sem cruzamento de 0 dB" em vez de um valor numérico de MF.
 
 ![Bode do PD](../../figures/pd/bode_pd.png)
 
@@ -170,7 +176,7 @@ Z(s)/D(s) = S(s) = (1,5s + 1)(6s² + 5s + 1)/(9s³ + 13,5s² + 7,94s + 1,48)
 1. **Erro de regime no modelo linear (tipo 0).** `e∞ = 25/(1 + 0,04Kp)` é não nulo para ganho finito. Atingir erro ≤ 1 pp exige `Kp ≥ 600`, incompatível com `Kp(1 + N) ≤ 36` para manter o comando linear inicial na faixa. Isso não prova impossibilidade no cenário saturado, como mostra o contraexemplo do item 16. A ação integral permite eliminar o erro constante em malha estável quando o equilíbrio é viável; o PD adotado mantém erro de 16,9 pp.
 2. **A perturbação só é atenuada** por `1/(1 + 0,04Kp)` (32% a menos). Nunca é rejeitada.
 3. **A derivada compete com a faixa de atuação.** O salto `8·Kp(1 + N)` gerado pela perturbação exige `N < 2,125` para algum `Kp > 0` manter o comando linear não negativo após a perturbação em regime. Isso dá ao PD adotado apenas um avanço de fase leve (`N = 1`). Com `N` maior, o comando sai da faixa e satura em 300.
-4. **Sem cruzamento de 0 dB.** A MF não se define; o resultado é favorável a estabilidade (MG = ∞), mas reflete ganho de malha baixo (`0,48`), não uma folga projetada.
+4. **Sem cruzamento de 0 dB.** A MF clássica não está definida; a robustez em módulo é `1,60 dB` (= `20·log₁₀(1/0,48)`). O resultado é favorável a estabilidade (MG = ∞), mas reflete ganho de malha baixo (`0,48`), não uma folga projetada por margem de fase.
 5. **Dependência do modelo.** Com ±20% em `k`, `τ₁` e `τ₂`, os requisitos a, b, c continuam atendidos (pior `ts = 7,7 s` com τ₂ −20%, `Mp ≤ 2,6%`), porque a malha é bem amortecida e o cancelamento não é crítico. Com `k +20%`, porém, `L_s` mínimo cai a 298 req., abaixo de 300 (a saturação absorve isso). O erro de regime varia de 15,9 a 18,1 pp.
 6. **Implementação discreta.** Exige `Ts ≤ 1 s`.
 
