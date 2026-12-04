@@ -30,6 +30,10 @@ Para encerrar, feche a janela ou pressione `Ctrl+C` no terminal. A animação é
 .venv/bin/python -m controle_cpu.interface --quadro 60 --salvar quadro.png         # quadro em t = 60 s
 ```
 
+## Leitura em datashow
+
+A interface usa proporção 16:9 e quadro de 1760 × 990 pixels para apresentação. Textos pequenos, legendas, valores, requisitos e controles foram ampliados para pelo menos 12 pontos; os rótulos longos foram encurtados na tela sem alterar as métricas. Maximize a janela antes de projetar e confira os valores de CPU, limites e requisitos no cenário nominal e nos cenários de saturação.
+
 ## Como a animação acompanha o Python
 
 A cada quadro, o simulador [`SimuladorTempoReal`](../../src/controle_cpu/interface/simulador.py) avança no tempo real multiplicado pela velocidade (padrão 2×, ou seja, 45 s para os 90 s simulados). Em cada período `Ts = 0,1 s`:

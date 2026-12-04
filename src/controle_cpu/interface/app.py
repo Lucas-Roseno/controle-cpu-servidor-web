@@ -43,12 +43,12 @@ from .requisitos import AGUARDANDO, ATENDE, AVALIANDO, NAO_ATENDE, avaliar
 from .simulador import SimuladorTempoReal
 
 BLUE, ORANGE, GREEN, RED = "#2a78d6", "#eb6834", "#1baf7a", "#e34948"
-INK, INK_2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8986", "#d9d8d4"
+INK, INK_2, MUTED, GRID = "#0b0b0b", "#52514e", "#5c5b58", "#d9d8d4"
 SKY, PANEL = "#eef4fb", "#ffffff"
 STATUS_STYLE = {
     ATENDE: ("#e6f4ea", "#0a7d3b", "✓ ATENDE"),
-    NAO_ATENDE: ("#fdecec", "#b42318", "✗ NÃO ATENDE"),
-    AVALIANDO: ("#fff6df", "#9a6700", "em avaliação"),
+    NAO_ATENDE: ("#fdecec", "#b42318", "FALHOU"),
+    AVALIANDO: ("#fff6df", "#9a6700", "avaliando"),
     AGUARDANDO: ("#f2f2f0", MUTED, "aguardando"),
 }
 N_REQ = 16
@@ -107,7 +107,7 @@ class Interface:
         self.cenario = cenario
         self.controlador = controlador
         self.anti_windup = anti_windup
-        self.fig = plt.figure(figsize=(16, 11), dpi=100, facecolor="white")
+        self.fig = plt.figure(figsize=(16, 9), dpi=110, facecolor="white")
         if getattr(self.fig.canvas, "manager", None):
             self.fig.canvas.manager.set_window_title("Simulador — Controle da utilização de CPU (Tema 4)")
         self._configurar(cenario, controlador, anti_windup)
@@ -139,7 +139,7 @@ class Interface:
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color(MUTED)
-        ax.tick_params(colors=INK_2, labelsize=8.5)
+        ax.tick_params(colors=INK_2, labelsize=12)
 
     # ------------------------------------------------------------------ montagem
     def _montar(self) -> None:
@@ -149,7 +149,7 @@ class Interface:
         self._fundo = fundo
         fig.text(0.012, 0.975, "Simulador — Controle da utilização de CPU em um servidor web (Tema 4)",
                  fontsize=17, weight="bold", color=INK, va="center")
-        self.txt_cenario = fundo.text(0.988, 0.975, "", fontsize=10.5, color=INK_2, ha="right", va="center",
+        self.txt_cenario = fundo.text(0.988, 0.975, "", fontsize=12, color=INK_2, ha="right", va="center",
                                       transform=fundo.transAxes)
         self._caixa(fundo, 0.006, 0.595, 0.688, 0.955, fc=SKY, ec="#c9d8ea", lw=1.0, r=0.01)
 
@@ -159,14 +159,14 @@ class Interface:
         self._caixa(ax, 0, 0.285, 1, 1)
         rotulos = ("t", "CPU medida", "referência r", "erro e = r − z", "carga extra d", "L desejado",
                    "L_s solicitado", "L_ef efetivo", "u = L_s − 300", "saturação")
-        ax.text(0.05, 0.955, "\n".join(f"{r:<15} =" for r in rotulos), family="monospace", fontsize=9.6,
-                color=INK, va="top", linespacing=1.55, transform=ax.transAxes)
-        self.txt_vars = ax.text(0.555, 0.955, "", family="monospace", fontsize=9.6, color=INK, va="top",
-                                linespacing=1.55, transform=ax.transAxes)
+        ax.text(0.05, 0.955, "\n".join(f"{r:<15} =" for r in rotulos), family="monospace", fontsize=12,
+                color=INK, va="top", linespacing=1.15, transform=ax.transAxes)
+        self.txt_vars = ax.text(0.63, 0.955, "", family="monospace", fontsize=12, color=INK, va="top",
+                                linespacing=1.15, transform=ax.transAxes)
         self._caixa(ax, 0, 0, 1, 0.255)
-        ax.text(0.05, 0.205, "Cronômetro da simulação", fontsize=9.5, weight="bold", color=INK,
+        ax.text(0.05, 0.205, "Tempo simulado", fontsize=12, weight="bold", color=INK,
                 transform=ax.transAxes, va="center")
-        self.txt_crono = ax.text(0.95, 0.205, "", fontsize=9.5, color=INK, ha="right", va="center",
+        self.txt_crono = ax.text(0.95, 0.205, "", fontsize=12, color=INK, ha="right", va="center",
                                  transform=ax.transAxes)
         ax.add_patch(self.Rectangle((0.05, 0.09), 0.9, 0.06, transform=ax.transAxes, fc="#ececea", ec=MUTED, lw=0.8))
         self.crono = self.Rectangle((0.05, 0.09), 0.0, 0.06, transform=ax.transAxes, fc=BLUE, ec="none")
@@ -174,7 +174,7 @@ class Interface:
         xd = 0.05 + 0.9 * c.inicio_perturbacao_s / c.horizonte_s
         self.crono_tick, = ax.plot([xd, xd], [0.07, 0.17], color=RED, lw=2, transform=ax.transAxes)
         self._crono_tick_label = ax.text(xd, 0.035, f"{br(c.inicio_perturbacao_s, 0)} s: perturbação",
-                                         fontsize=8, color=RED, ha="center", va="center", transform=ax.transAxes)
+                                         fontsize=12, color=RED, ha="center", va="center", transform=ax.transAxes)
 
         # 3. Faixa de perturbação.
         ax = fig.add_axes([0.225, 0.895, 0.455, 0.052])
@@ -182,7 +182,7 @@ class Interface:
         self.banner = self.FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.08",
                                           transform=ax.transAxes, fc="#eef3ee", ec=GREEN, lw=1.4)
         ax.add_patch(self.banner)
-        self.txt_banner = ax.text(0.5, 0.5, "", ha="center", va="center", fontsize=11.5, weight="bold",
+        self.txt_banner = ax.text(0.5, 0.5, "", ha="center", va="center", fontsize=12, weight="bold",
                                   transform=ax.transAxes)
 
         # 2. Representação do sistema.
@@ -195,12 +195,12 @@ class Interface:
             ax.add_patch(self.Circle((x, y + 4.2), 1.8, color=INK_2, zorder=3))
             ax.add_patch(self.FancyBboxPatch((x - 2.6, y - 2.5), 5.2, 4.6, boxstyle="round,pad=0,rounding_size=1.6",
                                              color=INK_2, zorder=3))
-        ax.text(6, 51, "Usuários", fontsize=10, color=INK_2, ha="center")
+        ax.text(6, 51, "Usuários", fontsize=12, color=INK_2, ha="center")
         ax.plot([12, 37], [26, 26], color=MUTED, lw=1.5, ls="--", zorder=1)
         ax.add_patch(self.FancyArrowPatch((35.5, 26), (38.5, 26), arrowstyle="-|>", mutation_scale=14,
                                           color=INK_2, lw=1.4))
-        ax.text(24.5, 17, "requisições HTTP", fontsize=9, color=INK_2, ha="center")
-        self.leg_req = ax.text(25, 12.5, "", fontsize=8.2, color=INK_2, ha="center", va="top", linespacing=1.4)
+        ax.text(24.5, 17, "requisições HTTP", fontsize=12, color=INK_2, ha="center")
+        self.leg_req = ax.text(25, 12.5, "", fontsize=12, color=INK_2, ha="center", va="top", linespacing=1.4)
         self.req = [self.Circle((12, 26), 0.9, color=BLUE, zorder=4) for _ in range(N_REQ)]
         for circ in self.req:
             ax.add_patch(circ)
@@ -211,22 +211,22 @@ class Interface:
         self.adm_alerta = self.FancyBboxPatch((39, 4), 19.5, 51, boxstyle="round,pad=0,rounding_size=1.2",
                                               fill=False, ec=RED, lw=2.6, visible=False)
         ax.add_patch(self.adm_alerta)
-        ax.text(48.75, 50.5, "Admissão", fontsize=11, weight="bold", color=INK, ha="center")
-        ax.text(48.75, 46.5, "limite de concorrência", fontsize=8.5, color=INK_2, ha="center")
+        ax.text(48.75, 50.5, "Admissão", fontsize=12, weight="bold", color=INK, ha="center")
+        ax.text(48.75, 46.5, "limite (req.)", fontsize=12, color=INK_2, ha="center")
         self._g0, self._g1 = 40.5, 57.0
         gx = lambda L: self._g0 + (self._g1 - self._g0) * L / 1300.0
         self._gx = gx
         ax.add_patch(self.Rectangle((gx(0), 31), gx(1300) - gx(0), 4.5, fc="#ececea", ec=MUTED, lw=0.8))
         for L in (300, 1200):
             ax.plot([gx(L), gx(L)], [29.5, 37], color=INK, lw=1.6)
-            ax.text(gx(L), 27.0, f"{L}", fontsize=7.5, color=INK_2, ha="center")
+            ax.text(gx(L), 27.0, f"{L}", fontsize=12, color=INK_2, ha="center")
         self.gauge = self.Rectangle((gx(0), 31), 0, 4.5, fc=GREEN, ec="none")
         ax.add_patch(self.gauge)
         self.mk_ls, = ax.plot([], [], marker="v", ms=11, color=ORANGE, ls="none", zorder=5)
         self.mk_des, = ax.plot([], [], marker="v", ms=9, mfc="none", mec=INK_2, ls="none", zorder=5)
-        self.txt_ls = ax.text(48.75, 19.5, "", fontsize=10, color=ORANGE, ha="center", weight="bold")
-        self.txt_lef = ax.text(48.75, 14.5, "", fontsize=10, color=GREEN, ha="center", weight="bold")
-        self.txt_sat = ax.text(48.75, 9.0, "", fontsize=8.8, ha="center", va="center", weight="bold", linespacing=1.3)
+        self.txt_ls = ax.text(48.75, 19.5, "", fontsize=12, color=ORANGE, ha="center", weight="bold")
+        self.txt_lef = ax.text(48.75, 14.5, "", fontsize=12, color=GREEN, ha="center", weight="bold")
+        self.txt_sat = ax.text(48.75, 9.0, "", fontsize=12, ha="center", va="center", weight="bold", linespacing=1.3)
         ax.add_patch(self.FancyArrowPatch((59, 26), (63.5, 26), arrowstyle="-|>", mutation_scale=16,
                                           color=INK_2, lw=1.6))
 
@@ -235,10 +235,10 @@ class Interface:
                                          fc=PANEL, ec=MUTED, lw=1.0))
         ax.text(66, 52.3, "CPU", fontsize=13, weight="bold", color=INK)
         self.txt_cpu = ax.text(98.5, 52.3, "", fontsize=17, weight="bold", color=TM_LINHA, ha="right")
-        ax.text(66, 46.8, "% de utilização", fontsize=8, color=INK_2)
-        ax.text(98.5, 46.8, "100%", fontsize=8, color=INK_2, ha="right")
-        ax.text(66, 4.3, "60 segundos", fontsize=8, color=INK_2)
-        ax.text(98.5, 4.3, "0", fontsize=8, color=INK_2, ha="right")
+        ax.text(66, 46.8, "% de utilização", fontsize=12, color=INK_2)
+        ax.text(98.5, 46.8, "100%", fontsize=12, color=INK_2, ha="right")
+        ax.text(66, 4.3, "60 segundos", fontsize=12, color=INK_2)
+        ax.text(98.5, 4.3, "0", fontsize=12, color=INK_2, ha="right")
         bx = self.fig.add_axes([0.225 + 0.455 * 0.66, 0.603 + 0.284 * 0.135, 0.455 * 0.325, 0.284 * 0.625])
         bx.set_xlim(-JANELA_CPU_S, 0)
         bx.set_ylim(0, 100)
@@ -267,28 +267,29 @@ class Interface:
                 va="center", transform=ax.transAxes)
         self.eq_valores = ax.text(0.5, 0.45, "", fontsize=24, color=BLUE, ha="center", va="center",
                                   transform=ax.transAxes)
-        self.eq_unidades = ax.text(0.5, 0.25, "", fontsize=9.5, color=INK_2, ha="center", transform=ax.transAxes)
-        self.eq_notas = [ax.text(0.5, 0.155 - 0.055 * i, "", fontsize=8.6, ha="center",
+        self.eq_unidades = ax.text(0.5, 0.30, "", fontsize=12, color=INK_2, ha="center", va="top",
+                                  linespacing=1.15, transform=ax.transAxes)
+        self.eq_notas = [ax.text(0.5, 0.155 - 0.06 * i, "", fontsize=12, ha="center",
                                  transform=ax.transAxes) for i in range(3)]
 
         # 5. Variável controlada.
-        ax = fig.add_axes([0.045, 0.30, 0.29, 0.26])
+        ax = fig.add_axes([0.045, 0.32, 0.29, 0.24])
         self.ax_cpu = ax
         self._estilo_grafico(ax)
         ax.set_xlim(0, c.horizonte_s)
         self._ref_band = ax.axhspan(0, 0, color="#e9e9e6", zorder=0)
         self._ref_line = ax.axhline(0, color=INK_2, ls=":", lw=1.6)
         self._dist_vline_cpu = ax.axvline(c.inicio_perturbacao_s, color=RED, ls="--", lw=1.1)
-        self._dist_text_cpu = ax.text(0, 0, "", color=RED, fontsize=8.5, ha="right")
+        self._dist_text_cpu = ax.text(0, 0, "", color=RED, fontsize=12, ha="right")
         self.ln_cpu, = ax.plot([], [], color=BLUE, lw=2.2, label="CPU medida (%)")
         self.cur_cpu = ax.axvline(0, color=INK, lw=1.1)
-        ax.set_title("Variável controlada: utilização da CPU", fontsize=11.5, color=INK, loc="left")
-        ax.set_xlabel("Tempo (s)", color=INK_2)
-        ax.set_ylabel("Utilização da CPU (%)", color=INK_2)
+        ax.set_title("Variável controlada: utilização da CPU", fontsize=12, color=INK, loc="left")
+        ax.set_xlabel("Tempo (s)", color=INK_2, fontsize=12)
+        ax.set_ylabel("Utilização da CPU (%)", color=INK_2, fontsize=12)
         self._cpu_legend = None
 
         # 6. Variável manipulada.
-        ax = fig.add_axes([0.385, 0.30, 0.3, 0.26])
+        ax = fig.add_axes([0.385, 0.32, 0.3, 0.24])
         self.ax_u = ax
         self._estilo_grafico(ax)
         ax.set_xlim(0, c.horizonte_s)
@@ -297,19 +298,19 @@ class Interface:
             ax.axhspan(lo, hi, fc="#fbe3e3", ec="#f0a8a8", hatch="//", lw=0, zorder=0)
         ax.axhline(p.max_limit_requests, color=INK_2, ls=":", lw=1.3)
         ax.axhline(p.min_limit_requests, color=INK_2, ls=":", lw=1.3)
-        ax.text(89, 1240, "zona de saturação (L > 1.200)", fontsize=8, color=RED, ha="right")
-        ax.text(89, 120, "zona de saturação (L < 300)", fontsize=8, color=RED, ha="right")
+        ax.text(89, 1240, "zona de saturação (L > 1.200)", fontsize=12, color=RED, ha="right")
+        ax.text(89, 120, "zona de saturação (L < 300)", fontsize=12, color=RED, ha="right")
         self._dist_vline_u = ax.axvline(c.inicio_perturbacao_s, color=RED, ls="--", lw=1.1)
         self.ln_des, = ax.plot([], [], color=INK_2, lw=1.3, ls="--",
-                               label="L desejado pelo controlador (antes da saturação)")
-        self.ln_ls, = ax.plot([], [], color=ORANGE, lw=2.2, label="L_s solicitado (saturado e inteiro)")
-        self.ln_lef, = ax.plot([], [], color=GREEN, lw=2.0, label="L_ef efetivo (após admissão)")
-        self.sc_sat = ax.scatter([], [], s=10, color=RED, zorder=5, label="instantes em saturação")
+                               label="Desejado")
+        self.ln_ls, = ax.plot([], [], color=ORANGE, lw=2.2, label="Solicitado")
+        self.ln_lef, = ax.plot([], [], color=GREEN, lw=2.0, label="Efetivo")
+        self.sc_sat = ax.scatter([], [], s=10, color=RED, zorder=5, label="Saturação")
         self.cur_l = ax.axvline(0, color=INK, lw=1.1)
-        ax.set_title("Variável manipulada: limite de concorrência", fontsize=11.5, color=INK, loc="left")
-        ax.set_xlabel("Tempo (s)", color=INK_2)
-        ax.set_ylabel("Requisições concorrentes", color=INK_2)
-        ax.legend(loc="upper center", ncol=2, fontsize=7.4, frameon=True, framealpha=0.95, edgecolor=GRID,
+        ax.set_title("Variável manipulada: limite de concorrência", fontsize=12, color=INK, loc="left")
+        ax.set_xlabel("Tempo (s)", color=INK_2, fontsize=12)
+        ax.set_ylabel("Requisições concorrentes", color=INK_2, fontsize=12)
+        ax.legend(loc="upper center", ncol=2, fontsize=12, frameon=True, framealpha=0.95, edgecolor=GRID,
                   columnspacing=1.0, handlelength=1.8)
 
         # 7. Requisitos.
@@ -318,25 +319,23 @@ class Interface:
         self._caixa(ax, 0, 0, 1, 1, ec=INK_2, lw=1.2)
         ax.text(0.04, 0.935, "Requisitos (avaliados durante a simulação)", fontsize=12, weight="bold", color=INK,
                 transform=ax.transAxes, va="center")
-        for x, h in ((0.04, "Requisito"), (0.47, "Meta"), (0.595, "Medido"), (0.80, "Status")):
-            ax.text(x, 0.845, h, fontsize=9.5, weight="bold", color=INK_2, transform=ax.transAxes, va="center")
+        for x, h in ((0.04, "Requisito"), (0.48, "Meta"), (0.615, "Valor"), (0.815, "Status")):
+            ax.text(x, 0.845, h, fontsize=12, weight="bold", color=INK_2, transform=ax.transAxes, va="center")
         ax.plot([0.03, 0.97], [0.81, 0.81], color=GRID, lw=1, transform=ax.transAxes)
         self.req_rows = []
         for i in range(5):
             y = 0.725 - i * 0.135
-            nome = ax.text(0.04, y, "", fontsize=9.6, color=INK, transform=ax.transAxes, va="center")
-            meta = ax.text(0.47, y, "", fontsize=9.6, color=INK, transform=ax.transAxes, va="center")
-            val = ax.text(0.595, y, "", fontsize=9.6, color=INK, transform=ax.transAxes, va="center")
-            caixa = self.FancyBboxPatch((0.755, y - 0.042), 0.225, 0.084, boxstyle="round,pad=0,rounding_size=0.015",
+            nome = ax.text(0.04, y, "", fontsize=12, color=INK, transform=ax.transAxes, va="center")
+            meta = ax.text(0.48, y, "", fontsize=12, color=INK, transform=ax.transAxes, va="center")
+            val = ax.text(0.615, y, "", fontsize=12, color=INK, transform=ax.transAxes, va="center")
+            caixa = self.FancyBboxPatch((0.80, y - 0.042), 0.19, 0.084, boxstyle="round,pad=0,rounding_size=0.015",
                                         transform=ax.transAxes, lw=1.2)
             ax.add_patch(caixa)
-            st = ax.text(0.8675, y, "", fontsize=8.2, weight="bold", ha="center", transform=ax.transAxes, va="center")
+            st = ax.text(0.895, y, "", fontsize=12, weight="bold", ha="center", transform=ax.transAxes, va="center")
             self.req_rows.append((nome, meta, val, caixa, st))
         self._assinatura = None
-        self.txt_req_nota = ax.text(0.04, 0.03, "Subida, acomodação, sobressinal e erro: janela [0, 45) s. "
-                                    "Recuperação: voltar\nà faixa ±2% da referência em até 18 s após t = 45 s "
-                                    "(meta adotada pelo grupo).",
-                                    fontsize=7.6, color=MUTED, transform=ax.transAxes, linespacing=1.3)
+        self.txt_req_nota = ax.text(0.04, 0.045, "Métricas: 0–45 s · recuperação: 18 s (meta do grupo)",
+                                    fontsize=12, color=MUTED, transform=ax.transAxes, linespacing=1.3)
 
         # Elementos dinâmicos redesenhados a cada quadro (blitting).
         self.dinamicos = [
@@ -360,14 +359,14 @@ class Interface:
         eq = (rf"$C(s) = {_num(k.kp).replace(',', '{,}')} + "
               rf"\dfrac{{{_num(k.ki).replace(',', '{,}')}}}{{s}} + {kd_str}\,s$")
         self.eq_valores.set_text(eq)
-        unid = (f"K_P = {_num(k.kp)} req/pp   ·   K_I = {_num(k.ki)} req/(pp·s)   ·   "
+        unid = (f"K_P = {_num(k.kp)} req/pp   ·   K_I = {_num(k.ki)} req/(pp·s)\n"
                 f"K_D = {_num(k.kd)} req·s/pp")
         self.eq_unidades.set_text(unid)
-        notas = ["Implementação discreta: Ts = 0,1 s, limite saturado em [300, 1.200] e inteiro"]
+        notas = ["Ts = 0,1 s · limite: 300–1.200 req inteiras"]
         if k.tf:
-            notas.append(f"Derivada filtrada: K_D·s/(T_f·s + 1), T_f = {_num(k.tf)} s")
+            notas.append(f"Derivada filtrada: T_f = {_num(k.tf)} s")
         notas.append("Anti-windup: integração condicional" if self.anti_windup else
-                     "Anti-windup DESLIGADO (demonstração de windup)")
+                     "Anti-windup DESLIGADO")
         for i, nota_txt in enumerate(self.eq_notas):
             texto = notas[i] if i < len(notas) else ""
             nota_txt.set_text(texto)
@@ -395,7 +394,7 @@ class Interface:
         # Legenda do gráfico de CPU precisa ser refeita quando o label muda.
         if self._cpu_legend is not None:
             self._cpu_legend.remove()
-        self._cpu_legend = self.ax_cpu.legend(loc="lower right", fontsize=8.5, frameon=False)
+        self._cpu_legend = self.ax_cpu.legend(loc="lower right", fontsize=12, frameon=False)
 
         # Marcador do cronômetro (posição relativa da perturbação).
         xd = 0.05 + 0.9 * c.inicio_perturbacao_s / c.horizonte_s
@@ -411,7 +410,7 @@ class Interface:
         e = sim.ultimo
         n = sim.k
         t, cpu = sim.t[:n], sim.cpu[:n]
-        sat_txt = {"não": "não", "máximo": "SIM (máximo 1.200)", "mínimo": "SIM (mínimo 300)"}[e.saturado]
+        sat_txt = {"não": "não", "máximo": "máx. 1.200", "mínimo": "mín. 300"}[e.saturado]
         self.txt_vars.set_text(
             f"{br(e.t, 1):>7} s\n"
             f"{br(e.cpu_pct, 1):>7} %\n"
@@ -423,7 +422,7 @@ class Interface:
             f"{br(e.limite_efetivo, 0):>7} req\n"
             f"{br(e.limite_solicitado - 300, 0):>7} req\n"
             f"{sat_txt:>7}")
-        self.txt_crono.set_text(f"{br(e.t, 1)} / {br(c.horizonte_s, 1)} s" + ("  (pausado)" if self.pausado else ""))
+        self.txt_crono.set_text(f"{br(e.t, 1)} / {br(c.horizonte_s, 1)} s" + (" (pausa)" if self.pausado else ""))
         self.crono.set_width(0.9 * min(1.0, e.t / c.horizonte_s))
         vel = f"velocidade {br(self.velocidade, 1)}×" + (" · pausado" if self.pausado else "")
         self.txt_cenario.set_text(f"{c.titulo} · {self.controlador.nome} · {vel}")
@@ -446,7 +445,7 @@ class Interface:
             pesada = ativa and ((i * 0.618) % 1.0) < frac_pesadas
             circ.center = (12 + 24 * s, 26 + 1.2 * math.sin(2 * math.pi * (s * 2 + i * 0.3)))
             circ.set(radius=1.35 if pesada else 0.85, color=RED if pesada else BLUE)
-        self.leg_req.set_text("velocidade do fluxo ∝ L_ef" + ("\n● vermelho: requisição pesada" if ativa else ""))
+        self.leg_req.set_text("fluxo ∝ L_ef" + ("\n● carga extra" if ativa else ""))
 
         # Admissão.
         gx = self._gx
@@ -455,7 +454,7 @@ class Interface:
         if e.saturado != "não":
             self.mk_des.set_data([gx(min(1300, max(0, e.limite_desejado)))], [38.5])
             self.adm_alerta.set_visible(True)
-            self.txt_sat.set(text=f"SATURADO\ndesejado: {br(e.limite_desejado, 0)}", color=RED)
+            self.txt_sat.set(text=f"SATURADO\npedido: {br(e.limite_desejado, 0)}", color=RED)
         else:
             self.mk_des.set_data([], [])
             self.adm_alerta.set_visible(False)
@@ -488,7 +487,11 @@ class Interface:
         self._assinatura_nova = (self.txt_cenario.get_text(), ativa, tuple(r.status for r in requisitos))
         for (nome, meta, val, caixa, st), req in zip(self.req_rows, requisitos):
             fc, cor, rotulo = STATUS_STYLE[req.status]
-            nome.set_text(req.nome)
+            nome.set_text({"Tempo de subida (10–90%)": "Subida (10–90%)",
+                           "Tempo de acomodação (2%)": "Acomodação (2%)",
+                           "Sobressinal máximo": "Sobressinal",
+                           "Erro em regime permanente": "Erro permanente",
+                           "Recuperação da perturbação": "Recuperação"}.get(req.nome, req.nome))
             meta.set_text(req.meta)
             val.set_text(req.valor)
             caixa.set(fc=fc, ec=cor)
@@ -508,14 +511,14 @@ class Interface:
         from matplotlib.widgets import Button, CheckButtons, Slider
 
         fig = self.fig
-        fig.text(0.012, 0.253, "Controles interativos",
+        fig.text(0.012, 0.266, "Controles interativos",
                  fontsize=12.5, weight="bold", color=INK)
-        fig.text(0.012, 0.236, "As teclas também funcionam. Qualquer alteração de cenário, "
+        fig.text(0.012, 0.238, "As teclas também funcionam. Qualquer alteração de cenário, "
                  "controlador ou ganhos reinicia a simulação.",
-                 fontsize=9, color=MUTED)
+                 fontsize=12, color=MUTED)
 
         # ---------- Coluna 1: reprodução, cenário, controlador ----------
-        fig.text(0.013, 0.207, "Reprodução", fontsize=10, weight="bold", color=INK_2)
+        fig.text(0.013, 0.207, "Reprodução", fontsize=12, weight="bold", color=INK_2)
         ax_play = fig.add_axes([0.013, 0.168, 0.055, 0.032])
         ax_restart = fig.add_axes([0.075, 0.168, 0.055, 0.032])
         ax_vmenos = fig.add_axes([0.137, 0.168, 0.045, 0.032])
@@ -530,7 +533,7 @@ class Interface:
         self.btn_vmenos.on_clicked(lambda _: self._mudar_velocidade(0.5))
         self.btn_vmais.on_clicked(lambda _: self._mudar_velocidade(2.0))
 
-        fig.text(0.013, 0.138, "Cenário (resetam a simulação)", fontsize=10, weight="bold", color=INK_2)
+        fig.text(0.013, 0.138, "Cenário (resetam a simulação)", fontsize=12, weight="bold", color=INK_2)
         ax_cen1 = fig.add_axes([0.013, 0.100, 0.072, 0.032])
         ax_cen2 = fig.add_axes([0.092, 0.100, 0.072, 0.032])
         ax_cen3 = fig.add_axes([0.171, 0.100, 0.072, 0.032])
@@ -541,7 +544,7 @@ class Interface:
         self.btn_cen2.on_clicked(lambda _: self._selecionar_cenario("saturacao"))
         self.btn_cen3.on_clicked(lambda _: self._selecionar_cenario("queda"))
 
-        fig.text(0.013, 0.070, "Controlador", fontsize=10, weight="bold", color=INK_2)
+        fig.text(0.013, 0.070, "Controlador", fontsize=12, weight="bold", color=INK_2)
         ax_pi = fig.add_axes([0.013, 0.032, 0.055, 0.032])
         ax_pid = fig.add_axes([0.075, 0.032, 0.055, 0.032])
         ax_aw = fig.add_axes([0.140, 0.025, 0.105, 0.045])
@@ -555,13 +558,13 @@ class Interface:
             sp.set_visible(False)
         self.chk_aw = CheckButtons(ax_aw, ["Anti-windup"], [self.anti_windup])
         try:
-            self.chk_aw.labels[0].set_fontsize(9.5)
+            self.chk_aw.labels[0].set_fontsize(12)
         except Exception:
             pass
         self.chk_aw.on_clicked(self._cb_antiwindup)
 
         # ---------- Coluna 2: cenário (referência, perturbação, velocidade) ----------
-        fig.text(0.295, 0.207, "Parâmetros do cenário", fontsize=10, weight="bold", color=INK_2)
+        fig.text(0.295, 0.207, "Parâmetros do cenário", fontsize=12, weight="bold", color=INK_2)
 
         ax_sl_ref = fig.add_axes([0.345, 0.160, 0.30, 0.025])
         ax_sl_dist = fig.add_axes([0.345, 0.110, 0.30, 0.025])
@@ -577,35 +580,39 @@ class Interface:
         self.sl_dist.on_changed(self._cb_dist)
         self.sl_vel.on_changed(self._cb_vel)
         for s in (self.sl_ref, self.sl_dist, self.sl_vel):
-            s.label.set_fontsize(9.5)
-            s.valtext.set_fontsize(9.5)
+            s.label.set_fontsize(12)
+            s.valtext.set_fontsize(12)
 
         # ---------- Coluna 3: ganhos do controlador ----------
         fig.text(0.700, 0.207, "Ganhos do controlador (reiniciam a simulação)",
-                 fontsize=10, weight="bold", color=INK_2)
+                 fontsize=12, weight="bold", color=INK_2)
 
-        ax_sl_kp = fig.add_axes([0.750, 0.160, 0.235, 0.025])
-        ax_sl_ki = fig.add_axes([0.750, 0.110, 0.235, 0.025])
-        ax_sl_kd = fig.add_axes([0.750, 0.060, 0.235, 0.025])
+        ax_sl_kp = fig.add_axes([0.750, 0.160, 0.20, 0.025])
+        ax_sl_ki = fig.add_axes([0.750, 0.110, 0.20, 0.025])
+        ax_sl_kd = fig.add_axes([0.750, 0.060, 0.20, 0.025])
 
-        self.sl_kp = Slider(ax_sl_kp, "Kp (req/pp)", 0.1, 60.0,
-                            valinit=max(0.1, self.controlador.kp), valstep=0.5, color=BLUE)
+        self.sl_kp = Slider(ax_sl_kp, "Kp (req/pp)", 0.5, 60.0,
+                            valinit=max(0.5, self.controlador.kp), valstep=0.5, color=BLUE)
         self.sl_ki = Slider(ax_sl_ki, "Ki (req/(pp·s))", 0.1, 20.0,
                             valinit=max(0.1, self.controlador.ki), valstep=0.1, color=BLUE)
-        self.sl_kd = Slider(ax_sl_kd, "Kd (req·s/pp)", 0.1, 30.0,
-                            valinit=max(0.1, self.controlador.kd) if self.controlador.kd else 10.0,
+        self.sl_kd = Slider(ax_sl_kd, "Kd (req·s/pp)", 0.5, 30.0,
+                            valinit=max(0.5, self.controlador.kd) if self.controlador.kd else 10.0,
                             valstep=0.5, color=BLUE)
         self.sl_kp.on_changed(self._cb_ganho)
         self.sl_ki.on_changed(self._cb_ganho)
         self.sl_kd.on_changed(self._cb_ganho)
         for s in (self.sl_kp, self.sl_ki, self.sl_kd):
-            s.label.set_fontsize(9.5)
-            s.valtext.set_fontsize(9.5)
+            s.label.set_fontsize(12)
+            s.valtext.set_fontsize(12)
 
         self._kd_padrao = 10.0
         self.txt_kd_nota = fig.text(0.750, 0.033,
-                                    "", fontsize=8.5, color=MUTED)
+                                    "", fontsize=12, color=MUTED)
         self._atualizar_disponibilidade_kd()
+
+        for botao in (self.btn_play, self.btn_restart, self.btn_vmenos, self.btn_vmais,
+                      self.btn_cen1, self.btn_cen2, self.btn_cen3, self.btn_pi, self.btn_pid):
+            botao.label.set_fontsize(12)
 
         # Guarda referências para garbage collection.
         self._widgets = [self.btn_play, self.btn_restart, self.btn_vmenos, self.btn_vmais,
@@ -619,7 +626,7 @@ class Interface:
         self.sl_kd.poly.set_alpha(1.0 if ativo else 0.35)
         self.sl_kd.label.set_alpha(1.0 if ativo else 0.45)
         self.sl_kd.valtext.set_alpha(1.0 if ativo else 0.45)
-        self.txt_kd_nota.set_text("" if ativo else "Kd ignorado no modo PI (selecione PID para habilitar).")
+        self.txt_kd_nota.set_text("" if ativo else "Kd inativo no PI; selecione PID.")
 
     def _atualizar_rotulo_play(self) -> None:
         self.btn_play.label.set_text("Continuar" if self.pausado else "Pausar")
@@ -799,7 +806,7 @@ class Interface:
         while not self.sim.terminou and self._t_alvo < t_alvo - 1e-9:
             self.avancar(min(0.5, t_alvo - self._t_alvo))
         self.atualizar()
-        self.fig.savefig(caminho, dpi=100, facecolor="white")
+        self.fig.savefig(caminho, dpi=self.fig.dpi, facecolor="white")
 
 
 def main(argv: list[str] | None = None) -> None:
