@@ -587,9 +587,9 @@ class Interface:
         fig.text(0.700, 0.207, "Ganhos do controlador (reiniciam a simulação)",
                  fontsize=12, weight="bold", color=INK_2)
 
-        ax_sl_kp = fig.add_axes([0.750, 0.160, 0.20, 0.025])
-        ax_sl_ki = fig.add_axes([0.750, 0.110, 0.20, 0.025])
-        ax_sl_kd = fig.add_axes([0.750, 0.060, 0.20, 0.025])
+        ax_sl_kp = fig.add_axes([0.750, 0.160, 0.16, 0.025])
+        ax_sl_ki = fig.add_axes([0.750, 0.110, 0.16, 0.025])
+        ax_sl_kd = fig.add_axes([0.750, 0.060, 0.16, 0.025])
 
         self.sl_kp = Slider(ax_sl_kp, "Kp (req/pp)", 0.5, 60.0,
                             valinit=max(0.5, self.controlador.kp), valstep=0.5, color=BLUE)
@@ -604,6 +604,12 @@ class Interface:
         for s in (self.sl_kp, self.sl_ki, self.sl_kd):
             s.label.set_fontsize(12)
             s.valtext.set_fontsize(12)
+            # O valor acompanha a borda da figura mesmo ao redimensionar a janela.
+            s.valtext.set_transform(fig.transFigure)
+            s.valtext.set_position((0.985, s.ax.get_position().y0 + s.ax.get_position().height / 2))
+            s.valtext.set_ha("right")
+            s.valtext.set_va("center")
+            s.valtext.set_clip_on(False)
 
         self._kd_padrao = 10.0
         self.txt_kd_nota = fig.text(0.750, 0.033,
