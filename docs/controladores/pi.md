@@ -98,13 +98,7 @@ Igualando com `s³ + (5/6)s² + [(1 + 0,04Kp)/6]s + 0,04Ki/6`:
 Kp = [6(ωₙ² + 2σp₃) − 1]/0,04        Ki = 6ωₙ²p₃/0,04
 ```
 
-Escolhas: **`σ = 0,30 s⁻¹`** para o par (acima de 5/18, pelo argumento do item 18.2) e **`ζ = 0,7`**. Esse ζ deixa folga sobre `ζ ≥ 0,591`, **porque a fórmula clássica de 2ª ordem (`Mp = exp(−πζ/√(1−ζ²))`) ignora o zero do PI em `−Ki/Kp ≈ −0,267`, que está na mesma ordem de grandeza dos polos dominantes (parecer docente §3.2).** Zeros reais negativos próximos dos polos aumentam o sobressinal real em 30–50% em relação ao previsto. Uma estimativa corrigida é
-
-```text
-Mp_corr ≈ Mp₀·(1 + β²/α²),   β = parte imaginária do polo, α = |zero + σ|
-```
-
-(válida para zero real negativo entre os polos e o eixo imaginário). Com os valores adotados, `α ≈ 0,037`, `β ≈ 0,312`, o fator de correção é grande, e por isso o relatório afere `Mp` por **simulação**, não pela fórmula. Resultam `ωₙ = 0,4286 rad/s`, `ωd = 0,3061 rad/s` e `p₃ = 5/6 − 0,6 = 0,2333 s⁻¹`. Os ganhos exatos são `Kp = 23,55 req/pp` e `Ki = 6,429 req/(pp·s)`. Para facilitar a implementação, adotam-se **`Kp = 24 req/pp` e `Ki = 6,4 req/(pp·s)` (`Ti = 3,75 s`)**. Com eles, os polos ficam em `−0,3043 ± j0,3119` e `−0,2246` s⁻¹, praticamente sobre o projeto.
+Escolhas: **`σ = 0,30 s⁻¹`** para o par (acima de 5/18, pelo argumento do item 18.2) e **`ζ = 0,7`**. Esse ζ deixa folga sobre `ζ ≥ 0,591`. A fórmula clássica de segunda ordem para o sobressinal ignora o zero do PI em `−Ki/Kp ≈ −0,267` e o terceiro polo; por isso, o sobressinal é aferido pela resposta completa da malha, por **simulação**, em vez de uma correção aproximada sem validação. Resultam `ωₙ = 0,4286 rad/s`, `ωd = 0,3061 rad/s` e `p₃ = 5/6 − 0,6 = 0,2333 s⁻¹`. Os ganhos exatos são `Kp = 23,55 req/pp` e `Ki = 6,429 req/(pp·s)`. Para facilitar a implementação, adotam-se **`Kp = 24 req/pp` e `Ki = 6,4 req/(pp·s)` (`Ti = 3,75 s`)**. Com eles, os polos ficam em `−0,3043 ± j0,3119` e `−0,2246` s⁻¹, praticamente sobre o projeto.
 
 A família também contém os projetos clássicos por cancelamento: `σ = 1/4` gera `Ti = 3 s`, cujo zero cancela o polo lento `−1/3`, e `σ = 1/6` gera `Ti = 2 s`. As alternativas foram comparadas no modelo linear:
 
@@ -189,7 +183,7 @@ Assim, **`L_s ∈ [678; 1.073]` ⊂ [300; 1.200]**: o PI adotado **não satura**
 
    ```text
    ξ[k+1] = ξ[k] + Ts·e[k]           se L não saturado,
-            ξ[k] + Ts·e[k]           se L saturado e e·sgn(v_desej − L_sat) < 0 (o erro afasta da saturação),
+            ξ[k] + Ts·e[k]           se L saturado e e·sgn(v_desej − L_sat) < 0 (o erro reduz a saturação),
             ξ[k]                     caso contrário (congela).
    ```
 

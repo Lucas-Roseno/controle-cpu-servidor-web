@@ -152,7 +152,7 @@ y(t) ≤ 0,04·900·[1 + 2e^(−t/2) − 3e^(−t/3)] = 36[1 + 2e^(−t/2) − 3
 
 *Demonstração.* Pela convolução, `y(t) = ∫₀ᵗ g(t − τ)u(τ)dτ`, com `g(t) = 0,04(e^(−t/3) − e^(−t/2))`. Como `g(t) ≥ 0` para `t ≥ 0` (duas etapas de primeira ordem em cascata) e `u(τ) ≤ 900` por hipótese, `y(t) ≤ 900·∫₀ᵗ g(τ)dτ`, que é a resposta ao degrau de amplitude 900. ∎
 
-*Observação (parecer docente §3.7).* A hipótese `u ≥ 0` é essencial: a prova usa `g ≥ 0`, de modo que a cota só vale para sinais não-negativos. No problema, essa hipótese é automática, pois `L_s ∈ [300, 1200]` implica `u = L_s − 300 ∈ [0, 900]`. Se o atuador pudesse comandar `u < 0`, a cota `900·∫g` ainda seria um teto, mas acelerar a subida acima dele exigiria `u > 900`, proibido por hipótese.
+*Observação.* Para a cota superior, bastam `g(t) ≥ 0` e `u(τ) ≤ 900`: valores negativos de `u` não a invalidariam. Neste projeto, a restrição física é mais forte, pois `L_s ∈ [300, 1.200]` implica `u = L_s − 300 ∈ [0, 900]`.
 
 Para entrar na faixa de 2% é preciso `y ≥ 24,5 pp`, o que só ocorre para **`t ≥ 5,85 s`**; para 90% (22,5 pp), `t ≥ 5,26 s`. Portanto **nenhum controlador causal, de qualquer estrutura, acomoda em 65% (faixa de 2%) antes de 5,85 s** com este atuador. PI e PID adotados acomodam em 8,2–8,8 s, ou seja, a menos de 3 s do mínimo absoluto.
 

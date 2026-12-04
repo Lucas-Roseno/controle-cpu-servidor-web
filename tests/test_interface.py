@@ -1,5 +1,8 @@
 """Testes da interface gráfica: simulador em tempo real, requisitos e montagem da tela."""
 
+import signal
+from types import SimpleNamespace
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -85,3 +88,35 @@ def test_interface_monta_e_avanca_em_tempo_continuo(tmp_path):
     app.salvar_quadro(60.0, destino)
     assert destino.stat().st_size > 50_000
     assert app.sim.ultimo.t == pytest.approx(60.0)
+
+
+def test_ctrl_c_fecha_janela_sem_keyboard_interrupt(monkeypatch):
+    app = Interface(CENARIOS["nominal"], CONTROLADORES["pi"])
+    sinal_anterior = signal.getsignal(signal.SIGINT)
+    fechadas = []
+
+    class Timer:
+        def add_callback(self, callback):
+            self.callback = callback
+
+        def start(self):
+            pass
+
+        def stop(self):
+            pass
+
+    timer = Timer()
+    fonte = SimpleNamespace(stop=lambda: None)
+    monkeypatch.setattr(app.fig.canvas, "new_timer", lambda interval: timer)
+    monkeypatch.setattr(app, "_iniciar_animacao", lambda: setattr(app, "_anim", SimpleNamespace(event_source=fonte)))
+    monkeypatch.setattr(app.plt, "close", lambda fig: fechadas.append(fig))
+
+    def mostrar():
+        signal.raise_signal(signal.SIGINT)
+        assert timer.callback() is False
+
+    monkeypatch.setattr(app.plt, "show", mostrar)
+    app.executar()
+
+    assert fechadas and all(fig is app.fig for fig in fechadas)
+    assert signal.getsignal(signal.SIGINT) is sinal_anterior

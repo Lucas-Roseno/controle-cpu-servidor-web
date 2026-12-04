@@ -122,13 +122,7 @@ O relatório (p.md §16, pi.md §16, pd.md §16, pid.md §16) traduz os requisit
 - `tr ≈ (1 − 0,4167 ζ + 2,917 ζ²)/ωₙ` (Franklin–Powell–Emami-Naeini)
 - `ts ≈ 4/σ`
 
-Para o P isso é exato (não há zero). Para PI, PD, PID, a malha tem um ou dois zeros reais que **não são desprezíveis** em relação aos polos dominantes. O zero do PI está em `−0,267`, da mesma ordem dos polos dominantes `σ ≈ 0,30`. Nessas condições, o sobressinal real pode exceder o calculado por 2ª ordem pura em até 30–50%. O relatório reconhece isso ("conferido por simulação") — perfeito —, mas seria didaticamente mais honesto usar a fórmula corrigida por zero, ex.:
-
-```
-Mp_corr ≈ Mp₀ · (1 + β²/α²)   com β = parte imaginária do polo, α = |zero + σ|
-```
-
-ou ao menos discutir o efeito do **tempo de subida reduzido / sobressinal aumentado** causado pelo zero em malha fechada.
+Para o P, a fórmula de sobressinal de segunda ordem é exata quando há polos complexos; as expressões usuais de subida e acomodação continuam sendo aproximações. Para PI, PD e PID, polos e zeros adicionais podem alterar a resposta. O zero do PI em `−0,267` está próximo da parte real dos polos complexos (`σ ≈ 0,30`). Portanto, as métricas devem ser calculadas pela resposta completa da malha ou por simulação. O efeito do zero não pode ser quantificado por um fator universal sem validação para esta transferência.
 
 ### 3.3 Soma dos polos como "limite estrutural" do PI
 
@@ -161,9 +155,9 @@ O PID discreto usa **Euler progressivo** na integral e **Euler regressivo** (bac
 
 **Sugestão:** adicionar nota em `pid.md` §22 comparando Euler-backward com Tustin. Para o caso presente a diferença é pequena, mas o esforço pedagógico é alto.
 
-### 3.7 Teorema 1 — enunciado precisa a condição sobre `u ≥ 0`
+### 3.7 Teorema 1 — hipóteses do sinal de entrada
 
-A demonstração usa `g(t) ≥ 0`. Isso garante que `y(t) ≤ ∫₀ᵗ g(τ)·max u dτ` **se** `u(τ) ≥ 0`. Se o controlador pudesse comandar `u < 0` (o que é fisicamente impossível aqui, pois `L_s ∈ [300, 1200]` implica `u ∈ [0, 900]`), o teorema ainda vale porque *acelerar a subida* exigiria `u > u_máx`, o que `u ≤ 900` proíbe. Mas o enunciado se beneficia de explicitar: *"para qualquer sinal admissível `0 ≤ u(τ) ≤ 900`, qualquer `t`, `y(t) ≤ 36·[1+2e^{−t/2}−3e^{−t/3}]`"*. Como está, o leitor pode imaginar que um `u` qualquer poderia violar.
+A demonstração usa `g(t) ≥ 0` e `u(τ) ≤ 900` para obter a cota superior. A condição `u ≥ 0` não é necessária para essa desigualdade, mas faz parte do domínio físico do projeto: `L_s ∈ [300, 1.200]` implica `u ∈ [0, 900]`. Explicitar esse domínio deixa o enunciado alinhado ao atuador modelado.
 
 ### 3.8 Interpretação do erro de regime após a perturbação
 
@@ -261,10 +255,10 @@ Ordenadas por prioridade (alto/médio/baixo).
 ### Média prioridade
 
 - [ ] Discussão de fragilidade do cancelamento polo-zero no PD + ensaio com τ₂ perturbada. **§3.1**
-- [ ] Explicitar que as fórmulas de 2ª ordem usadas para traduzir `tr/Mp` ignoram o efeito do zero do PI/PID; adicionar fator de correção aproximado. **§3.2**
+- [ ] Explicitar que as fórmulas de 2ª ordem usadas para traduzir `tr/Mp` ignoram o efeito do zero do PI/PID; avaliar as métricas pela resposta completa da malha. **§3.2**
 - [ ] Separar "limite estrutural" (soma dos polos fixa em −5/6 no PI) de "escolha ótima" (partes reais iguais). **§3.3**
 - [ ] Nomear o anti-windup (clamping / back-calculation / conditional integration) e dar as condições de congelamento em uma fórmula. **§3.5**
-- [ ] Clarificar hipóteses do Teorema 1 (`u ≥ 0` admissível). **§3.7**
+- [ ] Clarificar o domínio físico do Teorema 1 (`0 ≤ u ≤ 900`). **§3.7**
 - [ ] Explicar por que a aparente melhora do erro do P após `t=45 s` é coincidência de sinal. **§3.8**
 
 ### Baixa prioridade

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import signal
 import sys
 import time
 from dataclasses import replace
@@ -737,9 +738,39 @@ class Interface:
             self._selecionar_cenario(list(CENARIOS)[int(k) - 1])
 
     def executar(self) -> None:
+        interrompido = False
+
+        def solicitar_encerramento(_sinal, _quadro) -> None:
+            nonlocal interrompido
+            interrompido = True
+
+        def encerrar_se_solicitado() -> bool:
+            if not interrompido:
+                return True
+            fonte = self._anim.event_source
+            if fonte is not None:
+                fonte.stop()
+            self.plt.close(self.fig)
+            return False
+
+        # O handler de SIGINT pode ser chamado durante um desenho do Tkinter.
+        # Fechar a janela pelo timer evita interromper esse callback com uma exceção.
+        timer_encerramento = self.fig.canvas.new_timer(interval=50)
+        timer_encerramento.add_callback(encerrar_se_solicitado)
+        sinal_anterior = signal.getsignal(signal.SIGINT)
+        signal.signal(signal.SIGINT, solicitar_encerramento)
         self.fig.canvas.mpl_connect("key_press_event", self._tecla)
-        self._iniciar_animacao()
-        self.plt.show()
+        try:
+            self._iniciar_animacao()
+            timer_encerramento.start()
+            self.plt.show()
+        finally:
+            timer_encerramento.stop()
+            animacao = getattr(self, "_anim", None)
+            if animacao is not None and animacao.event_source is not None:
+                animacao.event_source.stop()
+            self.plt.close(self.fig)
+            signal.signal(signal.SIGINT, sinal_anterior)
 
     def _iniciar_animacao(self) -> None:
         from matplotlib.animation import FuncAnimation
