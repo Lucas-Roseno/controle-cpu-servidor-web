@@ -91,7 +91,7 @@ As duas exigências numéricas do enunciado restringem Kp a faixas disjuntas:
 - **Sobressinal ≤ 10%** exige `ζ ≥ 0,591` ⇒ `Kp ≤ 49,52 req/pp`.
 - **Erro em regime ≤ 1 pp** exige `Kp ≥ 600 req/pp`.
 
-Como `49,52 < 600`, nenhum P cumpre c e d simultaneamente. Esse resultado é uma consequência direta do item 10 e será formalizado como Lema de incompatibilidade no item 24.
+Como `49,52 < 600`, nenhum ganho proporcional consegue cumprir `c` e `d` ao mesmo tempo. Esse conflito é detalhado algebricamente no item 24.
 
 ## 16. Requisitos e sua tradução para o plano s
 
@@ -101,7 +101,7 @@ Como `49,52 < 600`, nenhum P cumpre c e d simultaneamente. Esse resultado é uma
 | b. `ts` (2%) ≤ 18 s | `ts ≈ 4/σ ≤ 18` ⇒ `σ ≥ 4/18 ≈ 0,222 s⁻¹`. Com Kp > 1,0417, σ = 5/12 ≈ 0,417 atende com folga |
 | c. `Mp` ≤ 10% | `ζ ≥ 0,591` ⇒ `Kp ≤ 49,52 req/pp` |
 | d. Erro ≤ 1 pp | Malha tipo 0: `e∞ = 25/(1 + 0,04Kp) ≤ 1` ⇒ **`Kp ≥ 600 req/pp`** |
-| e. MF ≥ 45° | No modelo linear, `|L(jω)| = 0,04Kp/|jω−p₁||jω−p₂|`. Para `Kp ≤ 25`, `|L| < 1` em toda frequência ⇒ **não há cruzamento de 0 dB**, e a MF clássica não está definida; a robustez é dada pela **margem de módulo** `1 − ‖L‖∞ = 1 − 0,04Kp`. Para Kp maior, há ωc e a MF é finita (item 21) |
+| e. MF ≥ 45° | No modelo linear, `|L(jω)| = 0,04Kp/|jω−p₁||jω−p₂|`. Para `Kp ≤ 25`, `|L(0)| ≤ 1` e o módulo cai monotonicamente com ω, ficando sempre abaixo de 0 dB; sem frequência de cruzamento de ganho, a MF não se define. Para Kp > 25, há ωc e a MF passa a ser finita (item 21) |
 | f. 300 ≤ `L_s` ≤ 1.200 (comando linear sem saturação) | Pelo teorema do valor inicial, `u(0⁺) = 25·Kp ≤ 900` ⇒ `Kp ≤ 36`. Para evitar `L_s < 300` após a perturbação, `25·Kp/(1 + 0,04Kp) − 8·Kp ≥ 0` ⇒ `Kp ≤ 53,125`. O primeiro domina |
 
 As faixas se cruzam apenas em **a–c, e, f ⇒ Kp ∈ (0; 36]** (a e b são confortáveis para qualquer Kp subamortecido). O requisito d sozinho exige `Kp ≥ 600`, incompatível com f.
@@ -179,9 +179,9 @@ Na escala absoluta, a CPU parte de 40%, cruza o pico de **51,89% em t ≈ 6,9 s*
 ∠L(jω) = −arctan(2ω) − arctan(3ω)   ∈ (−180°; 0°] para ω finito
 ```
 
-A fase nunca cruza −180° ⇒ **MG = ∞** para todo `Kp > 0`. Quanto à margem de fase, `|L(jω)| = 0,04Kp/|(2jω + 1)(3jω + 1)|` tem máximo em ω = 0: `|L(0)| = 0,04Kp`. Enquanto `0,04Kp ≤ 1` (isto é, **Kp ≤ 25**), `|L| < 1` em toda frequência finita e **não há cruzamento de 0 dB**; a definição clássica de MF usa esse ponto, por isso a MF clássica **não está definida** aqui. A robustez em módulo deve ser medida pela **margem de módulo** `1 − ‖L‖∞`.
+A fase nunca cruza −180°, resultando em **MG = ∞** para todo `Kp > 0`. Já para a margem de fase, o módulo `|L(jω)| = 0,04Kp/|(2jω + 1)(3jω + 1)|` é máximo em ω = 0, onde vale `|L(0)| = 0,04Kp`. Enquanto `0,04Kp < 1` (ou seja, `Kp < 25`), a curva de magnitude permanece inteiramente abaixo de 0 dB e não existe frequência de cruzamento de ganho ωc; por definição, a margem de fase não está definida nesse caso.
 
-- Para o `Kp = 20` adotado: `‖L‖∞ = |L(0)| = 0,8`, portanto **margem de módulo = 0,20**, equivalente a `20·log₁₀(1/0,8) ≈ 1,94 dB` de folga antes do primeiro cruzamento de 0 dB. O requisito e é atendido (não há cruzamento, portanto nenhum ponto de operação com MF < 45°).
+- Para `Kp = 20`: `|L(0)| = 0,8` (cerca de `−1,94 dB` em baixa frequência), mantendo toda a curva abaixo de 0 dB. Assim, o requisito `e` não restringe essa sintonia.
 - Para `Kp = 49`, `|L(0)| = 1,96`; o cruzamento de 0 dB ocorre em ωc ≈ 0,392 rad/s, onde a fase é `−87,7°`, então MF ≈ `92,3°`, ainda muito acima de 45°.
 - A MF vale exatamente 45° quando o cruzamento ocorre em ω = 1 rad/s (fase −135°), isto é, `0,04Kp = |(2j + 1)(3j + 1)| = √50` ⇒ `Kp ≈ 176,8`. Acima disso, a MF cai abaixo de 45°. O projeto escolhido fica longe desse regime.
 
@@ -227,7 +227,7 @@ Z(s)/D(s) = S(s) = (6s² + 5s + 1)/(6s² + 5s + 1,8)
 - **S(∞) = 1**: no instante `t = 45 s`, a perturbação eleva a CPU em **8 pp**, de cerca de **51,11% para 59,11%**. A planta estritamente própria não reage instantaneamente para compensar esse salto.
 - **S(0) = 1/(1 + k·Kp) = 1/1,8 = 0,556**: em regime após a perturbação, a CPU estabiliza em `40 + 25·(0,8/1,8) + 8·(1/1,8) = 55,56%`. Dos 8 pp injetados, permanecem **4,44 pp** e a realimentação rejeita **3,56 pp**. O erro em relação à referência cai de 13,89 pp para 9,44 pp.
 
-  **Observação importante (parecer docente §3.8):** essa redução aparente do erro **não é mérito do controlador**. Ela ocorre apenas por coincidência de sinal: a perturbação é positiva (`+8 pp`) e a CPU estava abaixo da referência, então os dois efeitos se compensam parcialmente. Uma perturbação negativa de igual magnitude (`−8 pp`) **aumentaria** o erro para `13,89 + 8·0,556 = 18,33 pp`. O comportamento intrínseco do P é dado por `|S(0)|`, não pela diferença entre erros de antes e depois.
+  Vale destacar que essa redução aparente do erro não é mérito do controlador: ela ocorre apenas por coincidência de sinal, já que a perturbação é positiva (`+8 pp`) e a CPU estava abaixo da referência, de modo que os dois efeitos se compensam parcialmente. Uma perturbação negativa de igual magnitude (`−8 pp`) aumentaria o erro para `13,89 + 8·0,556 = 18,33 pp`. O efeito real da malha proporcional sobre perturbações constantes é dado por `|S(0)|`, e não pela diferença bruta entre os erros antes e depois de 45 s.
 - O P adotado **não retorna** à faixa 65 ± 0,5%. O tempo de recuperação não é definido (o sinal termina fora da faixa). Essa também é uma manifestação do item 10.
 - Para comparar somente a rejeição da perturbação, mantenha em malha aberta o comando que sustentava **51,11%** antes de 45 s (`u ≈ 277,78`). Sem realimentação, a CPU terminaria em **59,11%**; com o P, termina em **55,56%**. A diferença é **3,56 pp**, ou **44,4%** dos 8 pp injetados. O cenário de malha aberta com `u = 625` tem outro ponto de partida (65%) e termina em 73%.
 
@@ -235,30 +235,22 @@ Z(s)/D(s) = S(s) = (6s² + 5s + 1)/(6s² + 5s + 1,8)
 
 ## 24. Limitações matemáticas do P
 
-As limitações se condensam em dois lemas analíticos e um teorema de incompatibilidade.
+Reunindo os cálculos dos itens anteriores, o conflito entre desempenho transitório e erro em regime fica evidente:
 
-**Lema 1 (sobressinal).** `Mp ≤ 10%` ⇔ `ζ(Kp) ≥ 0,591155…` ⇔ `Kp ≤ 49,52 req/pp` (aproximadamente).
-
-*Demonstração.* Para o sistema de segunda ordem sem zeros, `Mp = 100·exp[−πζ/√(1−ζ²)]` quando `0 < ζ < 1`. O limite de 10% dá `ζ = −ln(0,1)/√[π² + ln²(0,1)] ≈ 0,591155`. Como `ζ(Kp) = 5/[12·√((1 + 0,04Kp)/6)]` decresce com `Kp`, resolver essa igualdade dá `Kp ≈ 49,5188`. Assim, `Mp ≤ 10%` exige `Kp ≤ 49,52` (arredondado). ∎
-
-**Lema 2 (erro em regime).** `|e∞| ≤ 1 pp` ⇔ `Kp ≥ 600 req/pp`.
-
-*Demonstração.* Como a malha é tipo 0, `e∞ = 25/(1 + 0,04Kp)`. `e∞ ≤ 1` ⇔ `25 ≤ 1 + 0,04Kp` ⇔ `Kp ≥ 600`. ∎
-
-**Teorema de incompatibilidade (itens 15, 24).** Não existe `Kp > 0` que satisfaça simultaneamente os requisitos c e d do item 16.
-
-*Demonstração.* Pelo Lema 1, c ⇒ `Kp ≤ 49,52` aproximadamente. Pelo Lema 2, d ⇒ `Kp ≥ 600`. Como `49,52 < 600`, a intersecção é vazia. ∎
+1. **Limite pelo sobressinal (`Mp ≤ 10%`).** Para o sistema de segunda ordem sem zeros, `Mp = 100·exp[−πζ/√(1−ζ²)]` quando `0 < ζ < 1`. Exigir sobressinal de no máximo 10% equivale a `ζ ≥ −ln(0,1)/√[π² + ln²(0,1)] ≈ 0,5912`. Como `ζ(Kp) = 5/[12·√((1 + 0,04Kp)/6)]` decresce com `Kp`, igualar os dois valores fornece `Kp ≈ 49,52 req/pp`, ou seja, `Mp ≤ 10%` exige `Kp ≤ 49,52 req/pp`.
+2. **Limite pelo erro em regime (`|e∞| ≤ 1 pp`).** Sendo a malha de tipo 0, `e∞ = 25/(1 + 0,04Kp)`. Para manter `e∞ ≤ 1 pp`, precisamos de `25 ≤ 1 + 0,04Kp`, o que impõe `Kp ≥ 600 req/pp`.
+3. **Conflito direto entre `c` e `d`.** A condição de sobressinal pede `Kp ≤ 49,52`, enquanto a de erro em regime pede `Kp ≥ 600`. Como os intervalos não têm interseção, não existe nenhum ganho `Kp > 0` capaz de atender simultaneamente aos itens `c` e `d` do roteiro.
 
 Métricas não aplicáveis ou que não restringem:
 
 - **MG = ∞** para todo Kp > 0 (fase > −180° em toda frequência finita).
-- **MF clássica não está definida** para `Kp ≤ 25`, porque `|L(jω)| < 1` em toda frequência (sem cruzamento de 0 dB). Para `Kp = 20`, margem de módulo = 1,94 dB.
-- **Recuperação da perturbação**: indefinida — a CPU termina fora da faixa de ±0,5% da referência.
+- **MF indefinida** para `Kp < 25`, porque `|L(jω)| < 1` em toda frequência (sem cruzamento de 0 dB; em `Kp = 20`, o ganho máximo é `|L(0)| = 0,8`, ou `−1,94 dB`).
+- **Recuperação da perturbação**: não aplicável, pois a CPU estaciona fora da faixa de ±0,5% em torno da referência.
 
-Outras limitações demonstradas:
+Outras limitações observadas:
 
-1. **Rapidez limitada estruturalmente.** A parte real dominante é fixa em −5/12 para `Kp > 1,0417`. O piso `ts ≈ 9,6 s` não depende da sintonia.
-2. **Sintonias que buscam reduzir o erro saturam o atuador.** Qualquer `Kp > 36` viola o requisito f no modelo linear sem saturador (Lema sobre o salto inicial: `u(0⁺) = 25·Kp`).
+1. **Taxa de decaimento travada.** A parte real dominante fica fixa em −5/12 s⁻¹ para qualquer `Kp > 1,0417`, mantendo a envoltória exponencial com constante de tempo de 2,4 s (`ts ≈ 9,6 s`) independentemente de subir mais o ganho.
+2. **Saturação no salto inicial.** Qualquer `Kp > 36` estoura o limite superior de 1.200 requisições logo em `t = 0⁺` (`u(0⁺) = 25·Kp > 900`).
 3. **Rejeição da perturbação limitada ao mesmo fator `1/(1 + k·Kp)`** do seguimento da referência. Melhorar a rejeição implica piorar c (aumentar Kp).
 
 **Conclusão de projeto (itens 18 e 24).** O compromisso recomendado é `Kp = 20 req/pp`. Entrega estabilidade robusta (±20% em todos os parâmetros da planta), `Mp = 2,52%`, `ts = 10,3 s`, folga de 400 req de atuação e MF ∞. **Não resolve o requisito d**, que é estruturalmente incompatível com c no modelo P puro; para atendê-lo são necessárias ação integral (PI, PID) ou saturador com Kp alto (contraexemplo do PD, `Kp = 650` com saturação, em `tests/test_pd.py::test_saturated_pd_can_have_sub_one_pp_error_with_large_gain`).

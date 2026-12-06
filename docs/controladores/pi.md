@@ -75,10 +75,10 @@ Normalizando a equação característica, `s³ + (5/6)s² + …`, o coeficiente 
 p₁ + p₂ + p₃ = −5/6 s⁻¹   (para quaisquer ganhos do PI)
 ```
 
-Com um par `−σ ± jωd` e um polo real `−p₃`, vale `p₃ = 5/6 − 2σ`. É preciso separar duas afirmações (parecer docente §3.3):
+Com um par `−σ ± jωd` e um polo real `−p₃`, vale `p₃ = 5/6 − 2σ`. Convém distinguir dois pontos aqui:
 
-- **Limite estrutural (fato):** a soma `p₁ + p₂ + p₃ = −5/6` é fixa pela planta e pela estrutura PI, independentemente dos ganhos. Esse é um invariante.
-- **Escolha ótima (consequência):** se, **adicionalmente**, forem impostas partes reais iguais aos três polos, então a parte real comum vale `σ* = 5/18 ≈ 0,278 s⁻¹`, que maximiza `min(σ, 5/6 − 2σ)`. Isso é um ponto ótimo sob a função custo "maximizar a parte real do polo mais lento", não um limite geral: alocações com partes reais diferentes são perfeitamente permitidas.
+- **Propriedade da malha:** a soma `p₁ + p₂ + p₃ = −5/6` é fixa pela planta e pela estrutura PI, independentemente dos ganhos escolhidos.
+- **Caso de partes reais iguais:** se quisermos impor a mesma parte real aos três polos, obtemos `σ* = 5/18 ≈ 0,278 s⁻¹`, que maximiza `min(σ, 5/6 − 2σ)`. Essa, porém, é apenas uma escolha particular de projeto, já que podemos usar partes reais distintas para tirar proveito do zero do controlador.
 
 Em qualquer caso, **nenhum PI faz todos os modos decaírem mais rápido que `e^(−5t/18)`**, porque pelo menos um polo tem parte real `≤ 5/18`.
 
@@ -179,7 +179,7 @@ Assim, **`L_s ∈ [678; 1.073]` ⊂ [300; 1.200]**: o PI adotado **não satura**
 3. `L = 300 + v`;
 4. satura `L` em [300, 1.200];
 5. arredonda `L` para inteiro;
-6. integra `ξ` com **integração condicional** (esquema de *clamping*, parecer docente §3.5): a atualização é
+6. integra `ξ` usando **integração condicional** (*clamping*): a atualização discreta é
 
    ```text
    ξ[k+1] = ξ[k] + Ts·e[k]           se L não saturado,

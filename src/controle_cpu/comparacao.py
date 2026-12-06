@@ -120,7 +120,7 @@ def _row(name: str, data: dict | None, scenario: str) -> list[str]:
         _num(m.get("tempo_subida_s"), 2, st), _num(m.get("tempo_acomodacao_s"), 2, st),
         _num(m.get("sobressinal_pct"), 2, st), _num(m.get("erro_regime_pp"), 3, st),
         _num(gm, 1, st) + (" dB" if st and gm not in (None, "inf") else ""),
-        _num(pm, 1, st) + ("°" if st and pm is not None else ""),
+        ("indefinida" if st and pm == "inf" else _num(pm, 1, st) + ("°" if st and pm is not None else "")),
         _num(m.get(kmax), 0, st), _num(m.get("pico_perturbacao_pp"), 2, st),
         _num(m.get("recuperacao_perturbacao_s"), 2, st) if st and m.get("recuperacao_perturbacao_s") is not None
         else ("não retorna" if st else "N/A"),
