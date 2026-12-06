@@ -498,7 +498,7 @@ O modelo restrito usa saturação em [300, 1.200] e limite inteiro.
         linear=s_lin, restrito=s_con,
         restrito_descricao=("PD discreto com Ts = 0,1 s e derivada filtrada (Euler regressivo); L_s saturado em "
                             "[300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. "
-                            "MF = ∞: |L(jω)| < 1 em toda frequência (sem cruzamento de 0 dB)"),
+                            "MF indefinida, pois |L(jω)| < 1 em toda frequência (sem cruzamento de 0 dB)"),
         extras={
             "ganhos": {"Kp": {"valor": g.kp, "unidade": "req/pp"},
                        "Td": {"valor": g.td, "unidade": "s"},

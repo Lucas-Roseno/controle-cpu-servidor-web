@@ -63,7 +63,7 @@
     "saturou": false,
     "fracao_tempo_saturado": 0.0
   },
-  "restrito_descricao": "PD discreto com Ts = 0,1 s e derivada filtrada (Euler regressivo); L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MF = ∞: |L(jω)| < 1 em toda frequência (sem cruzamento de 0 dB)",
+  "restrito_descricao": "PD discreto com Ts = 0,1 s e derivada filtrada (Euler regressivo); L_s saturado em [300, 1.200] e arredondado para inteiro; sem integrador, logo sem windup. MF indefinida, pois |L(jω)| < 1 em toda frequência (sem cruzamento de 0 dB)",
   "ganhos": {
     "Kp": {
       "valor": 12.0,

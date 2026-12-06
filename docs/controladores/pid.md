@@ -142,23 +142,19 @@ A perturbação é aditiva na saída e permanece de 45 a 90 s. O salto inicial �
 
 ![Perturbação](../../figures/pid/perturbacao_pid.png)
 
-## 24. Limitações demonstradas
+## 24. Limitações analíticas e computacionais
 
-**Teorema 1 (limite físico de rapidez, qualquer controlador).** Seja `u(τ)` **qualquer sinal admissível** com `0 ≤ u(τ) ≤ 900` para todo `τ ≥ 0`, e sejam nulas as condições iniciais da planta. Então, para todo `t ≥ 0` e todo controlador causal,
+**1. Cota física de rapidez imposta pela saturação (`0 ≤ u ≤ 900`).** Para qualquer comando admissível `0 ≤ u(τ) ≤ 900` aplicado com condições iniciais nulas, a resposta da planta é dada pela integral de convolução `y(t) = ∫₀ᵗ g(t − τ)u(τ)dτ`, onde a resposta ao impulso `g(t) = 0,04(e^(−t/3) − e^(−t/2))` é sempre não negativa para `t ≥ 0` (duas etapas de primeira ordem em cascata). Como `u(τ) ≤ 900` em todo instante, vale a cota superior:
 
 ```text
-y(t) ≤ 0,04·900·[1 + 2e^(−t/2) − 3e^(−t/3)] = 36[1 + 2e^(−t/2) − 3e^(−t/3)]  pp.
+y(t) ≤ 900 · ∫₀ᵗ g(τ)dτ = 0,04·900·[1 + 2e^(−t/2) − 3e^(−t/3)] = 36[1 + 2e^(−t/2) − 3e^(−t/3)]  pp.
 ```
 
-*Demonstração.* Pela convolução, `y(t) = ∫₀ᵗ g(t − τ)u(τ)dτ`, com `g(t) = 0,04(e^(−t/3) − e^(−t/2))`. Como `g(t) ≥ 0` para `t ≥ 0` (duas etapas de primeira ordem em cascata) e `u(τ) ≤ 900` por hipótese, `y(t) ≤ 900·∫₀ᵗ g(τ)dτ`, que é a resposta ao degrau de amplitude 900. ∎
-
-*Observação.* Para a cota superior, bastam `g(t) ≥ 0` e `u(τ) ≤ 900`: valores negativos de `u` não a invalidariam. Neste projeto, a restrição física é mais forte, pois `L_s ∈ [300, 1.200]` implica `u = L_s − 300 ∈ [0, 900]`.
-
-Para entrar na faixa de 2% é preciso `y ≥ 24,5 pp`, o que só ocorre para **`t ≥ 5,85 s`**; para 90% (22,5 pp), `t ≥ 5,26 s`. Portanto **nenhum controlador causal, de qualquer estrutura, acomoda em 65% (faixa de 2%) antes de 5,85 s** com este atuador. PI e PID adotados acomodam em 8,2–8,8 s, ou seja, a menos de 3 s do mínimo absoluto.
+Na prática, essa curva limite corresponde a cravar o atuador no máximo (`L_s = 1.200` requisições, ou `u = 900`) desde `t = 0`. Para entrar na faixa de ±2% em torno dos 25 pp desejados é preciso `y(t) ≥ 24,5 pp`, o que só acontece em `t ≥ 5,85 s` (e para cruzar 90% da subida, `22,5 pp`, é preciso `t ≥ 5,26 s`). Dessa forma, nenhum controlador causal que respeite o teto de 1.200 requisições consegue acomodar na faixa de 2% de 65% antes de `5,85 s`. Tanto o PI quanto o PID projetados acomodam entre `8,2 s` e `8,8 s`, já relativamente próximos desse piso físico.
 
 ![Limite do atuador](../../figures/pid/limite_atuador_pid.png)
 
-**Proposição 2 (avanço de fase disponível para a derivada).** A parte PD do controlador é `Kp + Kd·s/(Tf·s + 1) = Kp[(Tf + Kd/Kp)s + 1]/(Tf·s + 1)`, um avanço com razão `α = 1 + N`, `N = Kd/(Kp·Tf)`. O avanço máximo é `arcsen(N/(N + 2))`. O salto inicial exige `Kp(1 + N) ≤ 36`, isto é, `N ≤ 36/Kp − 1`. Com `Kp = 26`, `N ≤ 0,385` e o avanço fica limitado a **9,3°**; o adotado usa `N = 0,308` (7,7°). A derivada não consegue ser o "derivativo forte" de um PID clássico sem saturar o atuador logo no primeiro instante.
+**2. Limitação do avanço de fase da parcela derivativa.** Olhando para o termo PD do controlador, `Kp + Kd·s/(Tf·s + 1) = Kp[(Tf + Kd/Kp)s + 1]/(Tf·s + 1)`, temos uma rede de avanço com razão `α = 1 + N`, sendo `N = Kd/(Kp·Tf)`, cujo avanço máximo de fase vale `arcsen(N/(N + 2))`. Para não saturar no degrau inicial de 25 pp, precisamos manter `Kp(1 + N) ≤ 36`, ou seja, `N ≤ 36/Kp − 1`. Com `Kp = 26`, sobra `N ≤ 0,385`, o que limita o avanço máximo de fase a `9,3°` (no projeto adotado, `N = 0,308` fornece cerca de `7,7°`). Ou seja, não há folga no atuador para aplicar uma ação derivativa forte sem bater na saturação logo em `t = 0⁺`.
 
 **Evidência computacional.** A varredura do item 18.4 mostra que polos mais rápidos exigem `L_s` muito acima de 1.200 e, com saturação, não melhoram a acomodação. Frente ao PI adotado (`Kp = 24`, `Ki = 6,4`), no cenário restrito:
 

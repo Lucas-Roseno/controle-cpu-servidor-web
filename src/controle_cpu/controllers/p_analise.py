@@ -415,7 +415,7 @@ def build_report(p: ModelParameters, t: np.ndarray, out_doc: Path, out_json: Pat
 - Sobressinal de 10%: ζ = 0,591 ⇒ Kp = {br(kp_mp, 2)} req/pp.
 - Erro em regime ≤ 1 pp: Kp ≥ {br(kp_err, 0)} req/pp.
 - Salto inicial do comando `u(0⁺) = 25·Kp ≤ 900`: Kp ≤ {br(kp_u, 0)} req/pp.
-- **Incompatibilidade**: as faixas Kp ≤ {br(kp_mp, 2)} (requisito c) e Kp ≥ {br(kp_err, 0)} (requisito d) **não se intersectam**. Nenhum P atende c e d simultaneamente (Lema de incompatibilidade, item 24).
+- **Incompatibilidade**: as faixas Kp ≤ {br(kp_mp, 2)} (requisito c) e Kp ≥ {br(kp_err, 0)} (requisito d) não se cruzam, logo nenhum P atende c e d simultaneamente (item 24).
 - Valor adotado: erro de regime `{br(steady_state_error_pp(g.kp, p), 2)} pp`; CPU em regime `{br(cpu_before, 2)}%` antes da perturbação e `{br(cpu_after, 2)}%` depois (aumento de `{br(rise, 2)} pp`).
 
 ## Candidatos de sintonia (modelo linear)

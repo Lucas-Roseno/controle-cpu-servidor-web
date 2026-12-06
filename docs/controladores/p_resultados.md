@@ -19,7 +19,7 @@
 - Sobressinal de 10%: ζ = 0,591 ⇒ Kp = 49,52 req/pp.
 - Erro em regime ≤ 1 pp: Kp ≥ 600 req/pp.
 - Salto inicial do comando `u(0⁺) = 25·Kp ≤ 900`: Kp ≤ 36 req/pp.
-- **Incompatibilidade**: as faixas Kp ≤ 49,52 (requisito c) e Kp ≥ 600 (requisito d) **não se intersectam**. Nenhum P atende c e d simultaneamente (Lema de incompatibilidade, item 24).
+- **Incompatibilidade**: as faixas Kp ≤ 49,52 (requisito c) e Kp ≥ 600 (requisito d) não se cruzam, logo nenhum P atende c e d simultaneamente (item 24).
 - Valor adotado: erro de regime `13,89 pp`; CPU em regime `51,11%` antes da perturbação e `55,56%` depois (aumento de `4,44 pp`).
 
 ## Candidatos de sintonia (modelo linear)
