@@ -4,6 +4,7 @@
 **Disciplina:** Teoria de Controle — Trabalho Prático (Tema 4)  
 **Integrantes:** Lucas Roseno, João Marcelo, Ahmed, Luiz Fernando e Arthur Santana  
 **Data:** Dezembro de 2026  
+**Repositório (códigos em Python):** <https://github.com/Lucas-Roseno/controle-cpu-servidor-web>  
 
 ---
 
