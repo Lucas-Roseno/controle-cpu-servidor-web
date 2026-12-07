@@ -75,7 +75,7 @@ PYTHONPATH=src python3 -m controle_cpu.comparacao
 PYTHONPATH=src python3 -m controle_cpu.graficos_comparativos
 ```
 
-Divisão do trabalho no grupo: Lucas Roseno (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela comparativa), Luiz Fernando (PD e gráficos comparativos) e Arthur Santana (PID e conclusão). A interface animada do laboratório está em `src/controle_cpu/interface/`.
+Divisão do trabalho no grupo: Lucas Roseno (modelagem e integração), João Marcelo (P), Ahmed Hachem (PI e tabela comparativa), Luiz Fernando (PD e gráficos comparativos) e Arthur Santana (PID e conclusão). A interface animada do laboratório está em `src/controle_cpu/interface/`.
 
 ## Boas práticas de Git para o grupo
 

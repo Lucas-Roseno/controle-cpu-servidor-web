@@ -1,6 +1,6 @@
 # Comparação e conclusão (itens 25 a 27)
 
-Integrantes: Lucas Roseno (modelagem e integração), João Marcelo (P), Ahmed (PI e tabela), Luiz Fernando (PD e gráficos) e Arthur Santana (PID e conclusão). Os parâmetros da planta vêm do enunciado didático da disciplina e não representam medições de um servidor real.
+Integrantes: Lucas Roseno (modelagem e integração), João Marcelo (P), Ahmed Hachem (PI e tabela), Luiz Fernando (PD e gráficos) e Arthur Santana (PID e conclusão). Os parâmetros da planta vêm do enunciado didático da disciplina e não representam medições de um servidor real.
 
 ## 25. Comparação numérica
 
